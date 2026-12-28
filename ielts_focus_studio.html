@@ -1,0 +1,3348 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IELTS Focus Studio</title>
+<style>
+  /* ================= PURE BLACK & WHITE DUAL THEME ================= */
+  :root,
+  html[data-theme="light"] {
+    --bg: #FFFFFF;
+    --bg-sub: #F7F7F8;
+    --card: #F7F7F8;
+    --card-elev: #FFFFFF;
+    --border: #E5E5E7;
+    --border-strong: #D1D1D6;
+    --text: #111111;
+    --muted: #666668;
+    --faint: #98989D;
+    --accent: #111111;
+    --accent-fg: #FFFFFF;
+    --ring-track: #ECECEF;
+    --ring-fill: #111111;
+    --hover: #EFEFF1;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    --overlay: rgba(17, 17, 17, 0.28);
+    --hm-0: #F4F4F5;
+    --hm-1: #DCDCE0;
+    --hm-2: #A6A6AC;
+    --hm-3: #525258;
+    --hm-4: #111111;
+    --hm-4-fg: #FFFFFF;
+    --dot-ok: #16A34A;
+    --dot-warn: #D97706;
+    --dot-err: #DC2626;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0C0C0E;
+    --bg-sub: #161618;
+    --card: #161618;
+    --card-elev: #1C1C1F;
+    --border: #27272A;
+    --border-strong: #3A3A40;
+    --text: #F5F5F7;
+    --muted: #9A9AA0;
+    --faint: #6E6E75;
+    --accent: #F5F5F7;
+    --accent-fg: #0C0C0E;
+    --ring-track: #242428;
+    --ring-fill: #F5F5F7;
+    --hover: #222226;
+    --shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+    --overlay: rgba(0, 0, 0, 0.62);
+    --hm-0: #161618;
+    --hm-1: #2C2C31;
+    --hm-2: #52525B;
+    --hm-3: #A1A1AA;
+    --hm-4: #F5F5F7;
+    --hm-4-fg: #0C0C0E;
+    --dot-ok: #22C55E;
+    --dot-warn: #F59E0B;
+    --dot-err: #EF4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  /* ================= TOP NAVIGATION BAR ================= */
+  .topbar {
+    flex: 0 0 auto;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 22px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: var(--hover); color: var(--text); }
+  .nav-btn.active { background: var(--card); color: var(--text); font-weight: 600; }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+  .icon-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .icon-only { width: 32px; padding: 0; justify-content: center; }
+
+  .status-pill {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 9px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .status-pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot-ok); }
+
+  /* ================= MAIN SCROLL AREA ================= */
+  .main {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 20px 24px 32px;
+  }
+  .main.focus-locked {
+    overflow: hidden;
+    padding: 12px 20px;
+  }
+  .view { display: none; margin: 0 auto; }
+  .view.active { display: block; }
+  #view-focus { max-width: 1400px; }
+  #view-focus.active {
+    height: calc(100vh - 54px - 24px);
+    display: grid;
+    grid-template-columns: minmax(420px, 44%) 1fr;
+    gap: 16px;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .focus-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  @media (max-width: 959px) {
+    .main.focus-locked { overflow-y: auto; }
+    #view-focus.active {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+    .focus-left { overflow: visible; }
+    .tasks-panel { height: auto !important; min-height: 360px; }
+  }
+  #view-heatmap, #view-mock, #view-data { max-width: 1120px; }
+
+  /* ================= BUTTONS & INPUTS ================= */
+  .btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-elev);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .btn.primary:hover { opacity: 0.88; }
+  .btn.sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--hover); color: var(--text); }
+
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--text); }
+  label.fld { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+
+  /* ================= HOME BLOCK 1: 3-STEP QUICK PICK CARD ================= */
+  .qp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 14px;
+    margin-bottom: 0;
+    flex: 0 0 auto;
+  }
+  .qp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .qp-head b { font-size: 12.5px; color: var(--text); font-weight: 700; }
+  .qp-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    flex-wrap: nowrap;
+  }
+  .qp-label {
+    width: 34px;
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .qp-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .qp-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card-elev);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.11s ease;
+    white-space: nowrap;
+  }
+  .qp-btn:hover { border-color: var(--border-strong); background: var(--hover); }
+  .qp-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .qp-btn.ghost-opt { color: var(--muted); }
+  .qp-btn.ghost-opt.active { color: var(--accent-fg); }
+  .qp-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .qp-custom input {
+    width: 54px !important;
+    height: 28px !important;
+    padding: 0 7px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    text-align: center;
+    background: var(--card-elev) !important;
+  }
+  .qp-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .qp-slider-wrap input[type="range"] { flex: 1; min-width: 90px; }
+  .qp-step {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card-elev);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .qp-step:hover { border-color: var(--text); }
+  .qp-score-badge {
+    min-width: 102px;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .qp-score-badge.muted { color: var(--faint); font-weight: 500; }
+  .qp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .qp-summary {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .qp-summary b { color: var(--text); }
+  .mini-quick-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .mini-quick-row .qp-btn { height: 28px; padding: 0 7px; font-size: 11.5px; }
+
+  /* ================= HOME BLOCK 2: CENTERED TIMER (COMPACT FOR 820px) ================= */
+  .timer-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px 12px;
+    text-align: center;
+    margin-bottom: 0;
+    flex: 0 0 auto;
+  }
+  .skill-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .skill-pill {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .skill-pill:hover { color: var(--text); }
+  .skill-pill.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+  .ring-wrap {
+    position: relative;
+    width: 176px;
+    height: 176px;
+    margin: 12px auto 10px;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); width: 176px; height: 176px; }
+  .ring-track { stroke: var(--ring-track); }
+  .ring-progress { stroke: var(--ring-fill); transition: stroke-dashoffset 0.35s linear; }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .clock-num {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .clock-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .dur-row {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 11px;
+  }
+  .dur-chip {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .dur-chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .dur-chip.active { background: var(--bg); color: var(--text); border-color: var(--text); font-weight: 600; }
+
+  .timer-btns {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .noise-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .noise-vol {
+    width: 112px;
+    accent-color: var(--text);
+    cursor: pointer;
+  }
+
+  /* ================= HOME BLOCK 3: TODAY'S COMBAT CHECKLIST (RIGHT COLUMN) ================= */
+  .tasks-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px 16px;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #daily-tasks-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+  .panel-title { font-size: 13.5px; font-weight: 700; letter-spacing: -0.1px; }
+  .panel-meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .plan-progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--card-elev);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+  }
+  .plan-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+  .plan-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+  }
+  .plan-filters { display: flex; gap: 6px; align-items: center; }
+  .plan-filter-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .plan-filter-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .plan-filter-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .slot-group { margin-bottom: 6px; }
+  .slot-group:last-child { margin-bottom: 0; }
+  .slot-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    margin: 2px 0 4px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: var(--card-elev);
+    border: 1px solid var(--border);
+    margin-bottom: 4px;
+    transition: border-color 0.12s, opacity 0.15s;
+  }
+  .task-row:last-child { margin-bottom: 0; }
+  .task-row:hover { border-color: var(--border-strong); }
+  .task-row.done { opacity: 0.48; }
+  .task-row.done .task-text { text-decoration: line-through; color: var(--faint); }
+  .task-row.done .task-criteria { color: var(--faint); }
+  .task-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--border-strong);
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-fg);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .task-row.done .task-check { background: var(--accent); border-color: var(--accent); }
+  .task-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .task-text {
+    font-size: 13px;
+    line-height: 1.35;
+    cursor: pointer;
+    word-break: break-word;
+  }
+  .task-criteria {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.3;
+    word-break: break-word;
+    cursor: text;
+  }
+  .task-prio {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .task-prio.boost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px dashed var(--border-strong);
+    font-weight: 600;
+  }
+  .task-edit-input {
+    width: 100%;
+    height: 26px !important;
+    font-size: 12.5px !important;
+    padding: 0 8px !important;
+  }
+  .task-tag {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .task-play {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .task-play:hover { background: var(--accent); color: var(--accent-fg); }
+  .task-del {
+    border: none;
+    background: transparent;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    opacity: 0.45;
+  }
+  .task-row:hover .task-del { opacity: 1; }
+  .task-del:hover { color: var(--text); background: var(--card); }
+  .task-add-form {
+    display: none;
+    background: var(--card-elev);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-direction: column;
+  }
+  .task-add-form.open { display: flex; }
+  .task-add-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .task-add-row input, .task-add-row select {
+    height: 29px;
+    font-size: 12px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+  }
+  .task-empty {
+    font-size: 12px;
+    color: var(--faint);
+    text-align: center;
+    padding: 16px 8px;
+  }
+
+  /* ================= SECONDARY TABS ================= */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; align-items: start; }
+  .grid-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .form-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .form-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .form-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-eq { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 16px;
+  }
+  .kpi .k-lbl { font-size: 11.5px; color: var(--muted); }
+  .kpi .k-val { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11.5px; color: var(--muted); }
+
+  /* Minimal monochrome heatmap */
+  .hm-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 900px) { .hm-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  .hm-cell {
+    min-height: 58px;
+    border-radius: 9px;
+    padding: 6px 7px;
+    border: 1px solid var(--border);
+    background: var(--hm-0);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.08s, border-color 0.12s;
+  }
+  .hm-cell:hover { transform: translateY(-1px); border-color: var(--text); }
+  .hm-cell.selected { outline: 2px solid var(--text); outline-offset: 1px; }
+  .hm-cell.today { border-color: var(--text); border-width: 1.5px; }
+  .hm-cell.hol { border-style: dashed; }
+  .hm-lvl-1 { background: var(--hm-1); }
+  .hm-lvl-2 { background: var(--hm-2); color: #fff; }
+  .hm-lvl-3 { background: var(--hm-3); color: #fff; }
+  .hm-lvl-4 { background: var(--hm-4); color: var(--hm-4-fg); border-color: var(--hm-4); }
+  .hm-top { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.78; font-weight: 600; }
+  .hm-val { font-size: 11.5px; font-weight: 700; }
+  .hm-mark { font-size: 9.5px; opacity: 0.8; }
+  .hm-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 12px; align-items: center; }
+  .lg-sq { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); display: inline-block; vertical-align: -2px; margin-right: 4px; }
+
+  /* Skill bars & tables */
+  .bar-row { display: grid; grid-template-columns: 96px 1fr 90px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 12.5px; }
+  .bar-track { height: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; position: relative; overflow: hidden; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
+  .bar-base { position: absolute; left: 0; top: 0; bottom: 0; background: var(--border-strong); border-radius: 999px; }
+  .bar-tgt { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--dot-err); z-index: 3; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  canvas { width: 100%; height: 210px; display: block; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+
+  .slider-grp { margin-bottom: 10px; }
+  .slider-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .slider-lbl b { color: var(--text); }
+  input[type="range"] { width: 100%; accent-color: var(--text); cursor: pointer; }
+  .toggle-line {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-radius: 9px; background: var(--bg);
+    border: 1px solid var(--border); font-size: 12px; cursor: pointer;
+  }
+
+  .path-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 11px; border-radius: 9px; background: var(--bg);
+    border: 1px solid var(--border); margin-bottom: 7px; font-size: 12px;
+  }
+  .session-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 9px; background: var(--bg);
+    border: 1px solid var(--border); margin-bottom: 6px; font-size: 12.5px;
+  }
+
+  /* ================= 1-SECOND SETTLEMENT MODAL ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .modal-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+  .modal-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+  .settle-section { margin-bottom: 15px; }
+  .settle-score-big {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .settle-score-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rating-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .rate-btn {
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rate-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .band-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .band-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .band-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+  /* ================= 380x76 MINI FLOATING PILL MODE ================= */
+  .mini-shell { display: none; height: 100%; width: 100%; flex-direction: column; background: var(--bg); }
+  body.mini-mode .topbar,
+  body.mini-mode .main { display: none !important; }
+  body.mini-mode .mini-shell { display: flex; }
+  .mini-bar {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    user-select: none;
+  }
+  .mini-drag {
+    width: 14px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    cursor: move;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .mini-clock {
+    font-size: 27px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.8px;
+    min-width: 82px;
+  }
+  .mini-skill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .mini-spacer { flex: 1; }
+  .mini-cmd-drawer {
+    display: none;
+    height: 56px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-top: none;
+    background: var(--card);
+    align-items: center;
+    gap: 8px;
+  }
+  body.mini-expanded .mini-cmd-drawer { display: flex; }
+
+  /* ================= TOAST ================= */
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translate(-50%, -10px);
+    background: var(--accent);
+    color: var(--accent-fg);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.18s ease;
+    z-index: 400;
+    max-width: 90vw;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast-undo {
+    border: none;
+    background: rgba(128, 128, 128, 0.25);
+    color: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .toast-undo:hover { opacity: 0.8; }
+</style>
+</head>
+<body>
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand">
+        <span class="brand-mark" id="brand-mark">IS</span>
+        <span>IELTS Focus Studio</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="focus" onclick="switchTab('focus')">专注</button>
+        <button class="nav-btn" data-tab="heatmap" onclick="switchTab('heatmap')">热力图</button>
+        <button class="nav-btn" data-tab="mock" onclick="switchTab('mock')">模考与概率</button>
+        <button class="nav-btn" data-tab="data" onclick="switchTab('data')">数据与手册</button>
+      </nav>
+    </div>
+    <div class="top-right">
+      <div class="status-pill" id="top-prob-pill" onclick="switchTab('mock')" title="点击进入概率面板">
+        <span class="status-dot" id="sync-dot"></span>
+        <span id="top-prob-text">胜率 --%</span>
+      </div>
+      <button class="icon-btn" id="btn-mini" onclick="enterMiniMode()" title="缩小为 380×76 置顶悬浮条">迷你模式</button>
+      <button class="icon-btn" id="btn-pin" onclick="toggleAlwaysOnTop()" title="窗口置顶">置顶</button>
+      <button class="icon-btn icon-only" id="btn-theme" onclick="toggleTheme()" title="切换纯白 / 炭黑主题">☾</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main focus-locked">
+    <!-- ========== VIEW 1: FOCUS (ONE-SCREEN DUAL COLUMN) ========== -->
+    <section class="view active" id="view-focus">
+      <!-- LEFT COLUMN: Timer (Top) + Quick Record (Bottom) -->
+      <div class="focus-left">
+        <!-- Timer Panel -->
+        <div class="timer-panel">
+          <div class="skill-pills" id="skill-pills">
+            <button class="skill-pill active" data-skill="L" onclick="selectSkill('L')">听力</button>
+            <button class="skill-pill" data-skill="R" onclick="selectSkill('R')">阅读</button>
+            <button class="skill-pill" data-skill="W" onclick="selectSkill('W')">写作</button>
+            <button class="skill-pill" data-skill="S" onclick="selectSkill('S')">口语</button>
+            <button class="skill-pill" data-skill="V" onclick="selectSkill('V')">背词</button>
+            <button class="skill-pill" data-skill="T" onclick="selectSkill('T')">其他</button>
+          </div>
+
+          <div class="ring-wrap">
+            <svg viewBox="0 0 176 176">
+              <circle class="ring-track" cx="88" cy="88" r="78" fill="none" stroke-width="5" />
+              <circle class="ring-progress" id="timer-arc" cx="88" cy="88" r="78" fill="none" stroke-width="5"
+                      stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center">
+              <div class="clock-num" id="timer-display">40:00</div>
+              <div class="clock-sub" id="timer-sub">听力 · 倒计时 40 分钟</div>
+            </div>
+          </div>
+
+          <div class="dur-row" id="dur-row">
+            <button class="dur-chip" data-min="15" onclick="selectDuration(15)">15m</button>
+            <button class="dur-chip" data-min="25" onclick="selectDuration(25)">25m</button>
+            <button class="dur-chip active" data-min="40" onclick="selectDuration(40)">40m</button>
+            <button class="dur-chip" data-min="60" onclick="selectDuration(60)">60m</button>
+            <button class="dur-chip" data-min="0" onclick="selectStopwatch()">正计时</button>
+            <span class="qp-custom" style="margin-left:4px;"><input type="number" id="timer-custom-min" min="1" max="240" placeholder="自定" style="width:64px !important;height:24px !important;font-size:11.5px !important;padding:0 6px !important;" onchange="applyTimerCustomMin()" />分</span>
+          </div>
+
+          <div class="timer-btns">
+            <button class="btn primary" id="btn-start" onclick="toggleTimer()" style="min-width:118px;height:36px;">开始专注</button>
+            <button class="btn" onclick="openSettleModal(false)" style="height:36px;">完成并结算</button>
+            <button class="btn ghost" onclick="resetTimer()" style="height:36px;">重置</button>
+          </div>
+
+          <div class="noise-bar">
+            <button class="icon-btn" id="btn-noise" onclick="toggleBrownNoise()">褐噪音 · 关</button>
+            <input type="range" id="noise-vol" class="noise-vol" min="0" max="1" step="0.02" value="0.35" oninput="setBrownNoiseVol(this.value)" title="褐噪音音量" />
+            <span id="noise-pct" style="min-width:30px;text-align:right;font-variant-numeric:tabular-nums;">35%</span>
+          </div>
+        </div>
+
+        <!-- Quick Record Card -->
+        <div class="qp-card" id="qp-card">
+          <div class="qp-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <b>快速记录</b>
+              <input type="date" id="qp-date-override" style="width:126px;height:24px;font-size:11px;padding:0 6px;border-radius:6px;" title="按设置的换日时间切分，可手动切换归属日期" />
+            </div>
+            <span id="today-mini-stat">今日已学 0.0h · 未设置考期</span>
+          </div>
+          <div class="qp-row">
+            <span class="qp-label">科目</span>
+            <div class="qp-pills" id="qp-skill-pills">
+              <button class="qp-btn" data-qskill="L" onclick="qpSelectSkill('L')">听力</button>
+              <button class="qp-btn active" data-qskill="R" onclick="qpSelectSkill('R')">阅读</button>
+              <button class="qp-btn" data-qskill="W" onclick="qpSelectSkill('W')">写作</button>
+              <button class="qp-btn" data-qskill="S" onclick="qpSelectSkill('S')">口语</button>
+              <button class="qp-btn" data-qskill="V" onclick="qpSelectSkill('V')">背词</button>
+              <button class="qp-btn" data-qskill="T" onclick="qpSelectSkill('T')">其他</button>
+              <button class="qp-btn" data-qskill="SLEEP" onclick="qpSelectSkill('SLEEP')">睡眠</button>
+            </div>
+          </div>
+          <div class="qp-row" id="qp-dur-row">
+            <span class="qp-label" id="qp-dur-label">时长</span>
+            <div class="qp-pills" id="qp-dur-pills"></div>
+          </div>
+          <div class="qp-row" id="qp-score-row">
+            <span class="qp-label">成绩</span>
+            <div id="qp-score-body" style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap;"></div>
+          </div>
+          <div class="qp-footer">
+            <div class="qp-summary" id="qp-summary">即将记入：<b>阅读 · 30m</b></div>
+            <button class="btn primary sm" id="qp-save-btn" onclick="qpSubmit()" style="height:30px;padding:0 14px;">记入今日记录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Full-height Combat Checklist -->
+      <div class="tasks-panel">
+        <div class="panel-head">
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <span class="panel-title">今日作战清单</span>
+            <span class="panel-meta" id="plan-progress-text">已完成 0/0 项 · 0/0m</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn ghost sm" style="height:24px;padding:0 8px;font-size:11.5px;" onclick="toggleAddTaskForm()">+ 添加任务</button>
+            <button class="btn ghost sm" style="height:24px;padding:0 7px;font-size:11.5px;" onclick="refreshDailyPlan(true)">刷新</button>
+          </div>
+        </div>
+        <div class="plan-progress-track"><div class="plan-progress-fill" id="plan-progress-fill"></div></div>
+        <div class="plan-toolbar">
+          <div class="plan-filters">
+            <button class="plan-filter-btn active" data-filter="all" onclick="setPlanFilter('all')">全部</button>
+            <button class="plan-filter-btn" data-filter="todo" onclick="setPlanFilter('todo')">未完成</button>
+            <button class="plan-filter-btn" data-filter="must" onclick="setPlanFilter('must')">保底必做</button>
+          </div>
+          <span class="panel-meta" id="plan-sync-tag">daily_plan.json · 点击开始 · 双击改字</span>
+        </div>
+        <div class="task-add-form" id="task-add-form">
+          <div class="task-add-row">
+            <select id="add-slot" style="width:72px;">
+              <option value="上午">上午</option>
+              <option value="下午">下午</option>
+              <option value="晚间">晚间</option>
+            </select>
+            <select id="add-prio" style="width:82px;">
+              <option value="must">保底必做</option>
+              <option value="boost">冲刺加练</option>
+            </select>
+            <select id="add-subj" style="width:70px;">
+              <option value="L">听力</option>
+              <option value="R">阅读</option>
+              <option value="W">写作</option>
+              <option value="S">口语</option>
+              <option value="V">词汇</option>
+              <option value="T">其他</option>
+            </select>
+            <input type="number" id="add-min" min="5" max="180" step="5" value="35" style="width:62px;" placeholder="分钟" />
+            <input type="text" id="add-title" style="flex:1;min-width:160px;" placeholder="具体任务（含题号/词书/话题）" />
+          </div>
+          <div class="task-add-row">
+            <input type="text" id="add-criteria" style="flex:1;min-width:180px;" placeholder="明确验收标准（例如：正确率≥8/10 并录错题）" />
+            <button class="btn primary sm" style="height:29px;padding:0 12px;font-size:12px;" onclick="submitAddTask()">保存</button>
+            <button class="btn ghost sm" style="height:29px;padding:0 10px;font-size:12px;" onclick="toggleAddTaskForm(false)">取消</button>
+          </div>
+        </div>
+        <div id="daily-tasks-list"></div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 2: DYNAMIC HEATMAP ========== -->
+    <section class="view" id="view-heatmap">
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-lbl">今日已专注</div><div class="k-val" id="hm-kpi-today">0.0h</div><div class="k-sub" id="hm-kpi-plan">计划 -- h</div></div>
+        <div class="kpi"><div class="k-lbl">累计净工时</div><div class="k-val" id="hm-kpi-total">0.0h</div><div class="k-sub" id="hm-kpi-days">已打卡 0 天</div></div>
+        <div class="kpi"><div class="k-lbl">平均睡眠</div><div class="k-val" id="hm-kpi-sleep">-- h</div><div class="k-sub">建议 6.5–7.5h</div></div>
+        <div class="kpi"><div class="k-lbl">当前最新模考</div><div class="k-val" id="hm-kpi-band">--</div><div class="k-sub" id="hm-kpi-band-sub">尚未录入基线</div></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span id="hm-title">备考热力图</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500;">点击格子编辑当日记录</span>
+        </h2>
+        <div class="hm-grid" id="hm-grid"></div>
+        <div class="hm-legend">
+          <span><i class="lg-sq" style="background:var(--hm-0);"></i>未打卡</span>
+          <span><i class="lg-sq" style="background:var(--hm-1);"></i>&lt;40%</span>
+          <span><i class="lg-sq" style="background:var(--hm-2);"></i>40–69%</span>
+          <span><i class="lg-sq" style="background:var(--hm-3);"></i>70–99%</span>
+          <span><i class="lg-sq" style="background:var(--hm-4);"></i>≥100%</span>
+          <span><i class="lg-sq" style="border-style:dashed;"></i>假期</span>
+          <span><i class="lg-sq" style="border-color:var(--text);"></i>今天</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span id="hm-edit-title">选中日期详情</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500;" id="hm-edit-meta"></span>
+          </h2>
+          <div class="form-4">
+            <div><label class="fld">净工时 (h)</label><input type="number" step="0.1" id="ed-hours" /></div>
+            <div><label class="fld">睡眠 (h)</label><input type="number" step="0.25" id="ed-sleep" /></div>
+            <div><label class="fld">听力 (/40)</label><input type="number" step="1" id="ed-lc" /></div>
+            <div><label class="fld">阅读 (/40)</label><input type="number" step="1" id="ed-rc" /></div>
+            <div><label class="fld">新词</label><input type="number" id="ed-vnew" /></div>
+            <div><label class="fld">复习</label><input type="number" id="ed-vrev" /></div>
+            <div><label class="fld">口语 / 写作</label>
+              <div style="display:flex;gap:4px;"><input type="number" id="ed-spk" placeholder="口" /><input type="number" id="ed-wrt" placeholder="写" /></div>
+            </div>
+            <div><label class="fld">专注度 (1-5)</label><input type="number" min="1" max="5" id="ed-adhd" /></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:end;margin-top:10px;">
+            <div style="flex:1;"><label class="fld">备注</label><input type="text" id="ed-notes" /></div>
+            <button class="btn primary" onclick="saveHeatmapDay()">保存到 CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>今日专注明细</span></h2>
+          <div id="today-sessions-list" style="max-height:200px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 3: MOCK & PROBABILITY ========== -->
+    <section class="view" id="view-mock">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>
+              <span>动态蒙特卡洛估算 (N=10,000)</span>
+              <button class="btn sm primary" id="btn-recalc" onclick="runProbabilityModel()">重算达标概率</button>
+            </h2>
+            <div class="form-2">
+              <div class="slider-grp">
+                <div class="slider-lbl"><span>日常投入学时</span><b id="pm-v-nom">4.0 h</b></div>
+                <input type="range" id="pm-nom" min="1" max="10" step="0.5" value="4.0" oninput="syncProbLabels()" />
+              </div>
+              <div class="slider-grp">
+                <div class="slider-lbl"><span>日均睡眠</span><b id="pm-v-sleep">7.0 h</b></div>
+                <input type="range" id="pm-sleep" min="5" max="8.5" step="0.25" value="7.0" oninput="syncProbLabels()" />
+              </div>
+              <div class="slider-grp">
+                <div class="slider-lbl"><span>计划假期天数</span><b id="pm-v-holdays">0 天</b></div>
+                <input type="range" id="pm-holdays" min="0" max="30" step="1" value="0" oninput="syncProbLabels()" />
+              </div>
+              <div class="slider-grp">
+                <div class="slider-lbl"><span>假期日均学时</span><b id="pm-v-holh">1.0 h</b></div>
+                <input type="range" id="pm-holh" min="0" max="6" step="0.5" value="1.0" oninput="syncProbLabels()" />
+              </div>
+            </div>
+            <div class="form-3" style="margin-bottom:10px;">
+              <div><label class="fld">剩余备考天数</label><input type="number" id="pm-days" min="1" max="365" value="60" oninput="syncProbLabels()" /></div>
+              <div><label class="fld">时间分配策略</label>
+                <select id="pm-path">
+                  <option value="auto" selected>自动按短板分配</option>
+                  <option value="listen_read">听读主攻</option>
+                  <option value="balanced">均衡提分</option>
+                  <option value="output">输出突破</option>
+                </select>
+              </div>
+              <div><label class="fld">伴读 / 共享大屏</label>
+                <select id="pm-bd">
+                  <option value="none">无伴读（自习）</option>
+                  <option value="strict">规范伴读（静音专注）</option>
+                  <option value="chatty">易聊伴读</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-3">
+              <div><label class="fld">课业/其他挤占</label><input type="number" id="pm-crowd" min="0" max="0.35" step="0.01" value="0.08" /></div>
+              <label class="toggle-line" style="margin-top:18px;"><span>预留热身首考</span><input type="checkbox" id="pm-two" /></label>
+              <label class="toggle-line" style="margin-top:18px;"><span>机考 +25% 加时</span><input type="checkbox" id="pm-adhd" /></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span id="pm-hist-title">四科总和模拟分布</span>
+              <span style="font-size:11.5px;color:var(--muted);font-weight:500;" id="pm-src-lbl">基于工时与历史打卡的统计估算，仅供参考</span>
+            </h2>
+            <canvas id="pm-canvas" width="700" height="210"></canvas>
+            <div class="kpi-row" id="pm-metrics" style="margin-top:12px;margin-bottom:12px;"></div>
+            <div id="pm-skill-bars"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2><span>录入完整模考 / 实考成绩</span></h2>
+            <div class="form-2">
+              <div><label class="fld">日期</label><input type="date" id="mk-date" /></div>
+              <div><label class="fld">场次名称</label><input type="text" id="mk-label" placeholder="如：C15T3 全模" /></div>
+            </div>
+            <div class="form-4" style="margin-top:10px;">
+              <div><label class="fld">听力 (/40)</label><input type="number" min="0" max="40" id="mk-lc" value="23" oninput="previewMock()" /></div>
+              <div><label class="fld">阅读 (/40)</label><input type="number" min="0" max="40" id="mk-rc" value="23" oninput="previewMock()" /></div>
+              <div><label class="fld">写作分</label><input type="number" min="3.5" max="9" step="0.5" id="mk-wb" value="5.5" oninput="previewMock()" /></div>
+              <div><label class="fld">口语分</label><input type="number" min="3.5" max="9" step="0.5" id="mk-sb" value="5.5" oninput="previewMock()" /></div>
+            </div>
+            <div id="mk-preview" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
+            <div style="margin-top:10px;"><label class="fld">复盘要点</label><input type="text" id="mk-notes" placeholder="主要丢分点" /></div>
+            <button class="btn primary" style="width:100%;margin-top:12px;" onclick="submitMock()">保存并自动重算胜率</button>
+          </div>
+
+          <div class="card">
+            <h2><span>成绩历史轨迹</span></h2>
+            <div style="max-height:280px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>日期</th><th>场次</th><th>L/R/W/S</th><th>总和</th><th>总分</th><th></th></tr></thead>
+                <tbody id="mock-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 4: DATA & GUIDES ========== -->
+    <section class="view" id="view-data">
+      <div class="grid-eq">
+        <div class="card">
+          <h2>
+            <span>本地数据文件与防丢路径</span>
+            <button class="btn sm" onclick="openDataFolder()">打开目录</button>
+          </h2>
+          <div id="paths-list"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button class="btn primary sm" onclick="manualBackup()">立即备份</button>
+            <button class="btn sm" onclick="openFile('tracker.csv')">打开 tracker.csv</button>
+            <button class="btn sm" onclick="openFile('ielts_memory.json')">查看 JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span>个人目标与偏好设置</span></h2>
+          <div class="form-3" style="margin-bottom:10px;">
+            <div>
+              <label class="fld">目标考试日期</label>
+              <input type="date" id="cfg-exam-date" />
+            </div>
+            <div>
+              <label class="fld">考试类型</label>
+              <select id="cfg-exam-type">
+                <option value="academic">学术类 (A)</option>
+                <option value="general">培训类 (G)</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">目标总分</label>
+              <select id="cfg-target-band">
+                <option value="5.5">5.5（总和 ≥ 21.0）</option>
+                <option value="6.0">6.0（总和 ≥ 23.0）</option>
+                <option value="6.5" selected>6.5（总和 ≥ 25.0）</option>
+                <option value="7.0">7.0（总和 ≥ 27.0）</option>
+                <option value="7.5">7.5（总和 ≥ 29.0）</option>
+                <option value="8.0">8.0（总和 ≥ 31.0）</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-3" style="margin-bottom:10px;">
+            <div>
+              <label class="fld">单科最低要求</label>
+              <select id="cfg-min-band">
+                <option value="0">无限制</option>
+                <option value="5.5">≥ 5.5</option>
+                <option value="6.0">≥ 6.0</option>
+                <option value="6.5">≥ 6.5</option>
+                <option value="7.0">≥ 7.0</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">每日换日时间</label>
+              <select id="cfg-cutoff">
+                <option value="0">00:00（午夜）</option>
+                <option value="2">02:00</option>
+                <option value="4" selected>04:00（熬夜友好）</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:end;">
+              <button class="btn primary sm" style="width:100%;height:36px;" onclick="saveGoalSettings()">保存设置</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:14px;">
+            <span>数据独立存放，不与其他版本混淆。</span>
+            <button class="btn ghost sm" style="height:26px;" onclick="openOnboardingModal()">重新运行引导向导</button>
+          </div>
+          <h2><span>项目说明与文档</span></h2>
+          <div class="form-2" style="margin-bottom:16px;">
+            <button class="btn sm" onclick="openFile('README.md')">打开 README.md</button>
+            <button class="btn sm" onclick="openFile('daily_plan.json')">编辑 daily_plan.json</button>
+            <button class="btn sm" onclick="openFile('probability_model.py')">查看 probability_model.py</button>
+            <button class="btn sm" onclick="openDataFolder()">打开数据目录</button>
+          </div>
+          <h2><span>最近备份（backups/）</span></h2>
+          <div id="backups-list" style="max-height:170px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 1-SECOND SETTLEMENT MODAL ================= -->
+  <div class="modal-backdrop" id="settle-modal">
+    <div class="modal-card">
+      <div class="modal-title" id="settle-title">专注完成</div>
+      <div class="modal-sub" id="settle-sub">听力 · 40 分钟</div>
+
+      <div class="settle-section" id="settle-raw-section" style="display:none;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <button class="qp-btn active" id="st-scope-full" onclick="setSettleScope('full_mock')">全套模考 (40题)</button>
+          <button class="qp-btn" id="st-scope-pass" onclick="setSettleScope('passage')">单篇/Part练习</button>
+          <span id="st-total-wrap" style="display:none;align-items:center;gap:4px;">
+            <button class="qp-btn sm" style="height:24px;padding:0 6px;font-size:11px;" onclick="setSettleTotal(10)">10</button>
+            <button class="qp-btn sm" style="height:24px;padding:0 6px;font-size:11px;" onclick="setSettleTotal(13)">13</button>
+            <button class="qp-btn sm" style="height:24px;padding:0 6px;font-size:11px;" onclick="setSettleTotal(14)">14</button>
+            <button class="qp-btn sm" style="height:24px;padding:0 6px;font-size:11px;" onclick="setSettleTotal(20)">20</button>
+            <input type="number" id="st-total-custom" min="1" max="40" value="13" style="width:44px;height:24px;font-size:11px;padding:0 4px;text-align:center;" oninput="setSettleTotal(this.value)" />
+          </span>
+        </div>
+        <div class="settle-score-big">
+          <span style="font-size:12px;color:var(--muted);" id="settle-raw-lbl">刚才对了几题？</span>
+          <span class="settle-score-num" id="settle-raw-val">18 → 5.5</span>
+        </div>
+        <input type="range" id="settle-raw-slider" min="0" max="40" step="1" value="18" oninput="updateSettleRawPreview()" />
+        <div id="settle-scope-hint" style="font-size:11px;color:var(--muted);margin-top:4px;">全套 40 题会更新模考基线与达标概率</div>
+      </div>
+
+      <div class="settle-section" id="settle-band-section" style="display:none;">
+        <label class="fld" style="margin-bottom:6px;">自评 / 批改小分（可选）</label>
+        <div class="band-grid" id="settle-band-grid"></div>
+      </div>
+
+      <div class="settle-section">
+        <label class="fld" style="margin-bottom:6px;">本次专注状态</label>
+        <div class="rating-row" id="settle-rating-row">
+          <button class="rate-btn active" data-r="5" onclick="selectSettleRating(5)">稳</button>
+          <button class="rate-btn" data-r="3" onclick="selectSettleRating(3)">一般</button>
+          <button class="rate-btn" data-r="2" onclick="selectSettleRating(2)">分心</button>
+        </div>
+      </div>
+
+      <div class="settle-section">
+        <label class="fld" style="margin-bottom:6px;">头号错因（可选）</label>
+        <div class="band-grid" id="settle-err-grid">
+          <button class="qp-btn" data-err="定位慢" onclick="toggleSettleErr('定位慢')">定位慢</button>
+          <button class="qp-btn" data-err="同义替换漏听" onclick="toggleSettleErr('同义替换漏听')">同义替换漏听</button>
+          <button class="qp-btn" data-err="拼写单复数" onclick="toggleSettleErr('拼写单复数')">拼写单复数</button>
+          <button class="qp-btn" data-err="词汇硬伤" onclick="toggleSettleErr('词汇硬伤')">词汇硬伤</button>
+          <button class="qp-btn" data-err="走神" onclick="toggleSettleErr('走神')">走神</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn primary" style="flex:1;" onclick="confirmSettle(true)">保存</button>
+        <button class="btn" onclick="confirmSettle(false)">仅存时间不记分</button>
+        <button class="btn ghost sm" style="height:38px;" onclick="closeSettleModal()">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FIRST-RUN ONBOARDING WIZARD ================= -->
+  <div class="modal-backdrop" id="onboard-modal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-title">欢迎使用 IELTS Focus Studio</div>
+      <div class="modal-sub">10 秒设置你的专属备考目标（随时可在「数据与手册」修改）</div>
+      <div class="form-2" style="margin-bottom:12px;">
+        <div><label class="fld">目标考试日期</label><input type="date" id="ob-date" /></div>
+        <div><label class="fld">考试类型</label>
+          <select id="ob-type">
+            <option value="academic">学术类 (A)</option>
+            <option value="general">培训类 (G)</option>
+          </select>
+        </div>
+        <div><label class="fld">目标总分</label>
+          <select id="ob-target">
+            <option value="5.5">5.5</option>
+            <option value="6.0">6.0</option>
+            <option value="6.5" selected>6.5</option>
+            <option value="7.0">7.0</option>
+            <option value="7.5">7.5</option>
+            <option value="8.0">8.0</option>
+          </select>
+        </div>
+        <div><label class="fld">单科最低要求</label>
+          <select id="ob-min">
+            <option value="0">无限制</option>
+            <option value="5.5">≥ 5.5</option>
+            <option value="6.0">≥ 6.0</option>
+            <option value="6.5">≥ 6.5</option>
+            <option value="7.0">≥ 7.0</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-2" style="margin-bottom:12px;">
+        <div><label class="fld">日常计划学习 (h/天)</label><input type="number" id="ob-hours" min="1" max="12" step="0.5" value="4.0" /></div>
+        <div><label class="fld">每日换日时间</label>
+          <select id="ob-cutoff">
+            <option value="0">00:00</option>
+            <option value="2">02:00</option>
+            <option value="4" selected>04:00（熬夜友好）</option>
+          </select>
+        </div>
+      </div>
+      <label class="fld" style="margin-bottom:6px;">当前四科水平估算（用于统计模型起跑线）</label>
+      <div class="form-4" style="margin-bottom:14px;">
+        <div><label class="fld">听力</label><input type="number" id="ob-l" min="3.5" max="8.5" step="0.5" value="5.5" /></div>
+        <div><label class="fld">阅读</label><input type="number" id="ob-r" min="3.5" max="8.5" step="0.5" value="5.5" /></div>
+        <div><label class="fld">写作</label><input type="number" id="ob-w" min="3.5" max="8.5" step="0.5" value="5.0" /></div>
+        <div><label class="fld">口语</label><input type="number" id="ob-s" min="3.5" max="8.5" step="0.5" value="5.0" /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" style="flex:1;" onclick="submitOnboarding(false)">保存并开始</button>
+        <button class="btn" onclick="submitOnboarding(true)">先跳过</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= UNFINISHED TIMER RECOVERY MODAL ================= -->
+  <div class="modal-backdrop" id="recover-modal">
+    <div class="modal-card" style="max-width:360px;">
+      <div class="modal-title">恢复上次未完成的倒计时？</div>
+      <div class="modal-sub" id="recover-sub">听力 · 剩余 28:15</div>
+      <div class="modal-actions">
+        <button class="btn primary" style="flex:1;" onclick="acceptTimerRecovery()">继续专注</button>
+        <button class="btn" onclick="discardTimerRecovery()">丢弃</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 380x76 MINI FLOATING PILL ================= -->
+  <div class="mini-shell" id="mini-shell">
+    <div class="mini-bar" id="mini-drag-bar">
+      <div class="mini-drag" title="按住拖动悬浮条">⋮⋮</div>
+      <div class="mini-clock" id="mini-clock">40:00</div>
+      <span class="mini-skill" id="mini-skill">听力</span>
+      <div class="mini-spacer"></div>
+      <button class="btn primary sm" id="mini-start-btn" onclick="toggleTimer()">开始</button>
+      <button class="btn sm" id="mini-log-btn" onclick="toggleMiniCmdDrawer()" title="展开一句话速记">+记</button>
+      <button class="btn sm" onclick="exitMiniMode()" title="还原大窗口">展开</button>
+    </div>
+    <div class="mini-cmd-drawer">
+      <div class="mini-quick-row">
+        <button class="qp-btn" data-mskill="L" onclick="miniPickSkill('L')">听</button>
+        <button class="qp-btn active" data-mskill="R" onclick="miniPickSkill('R')">读</button>
+        <button class="qp-btn" data-mskill="W" onclick="miniPickSkill('W')">写</button>
+        <button class="qp-btn" data-mskill="S" onclick="miniPickSkill('S')">口</button>
+        <button class="qp-btn" data-mskill="V" onclick="miniPickSkill('V')">词</button>
+        <select id="mini-dur-sel" style="width:68px;height:28px;font-size:11.5px;padding:0 4px;">
+          <option value="15">15m</option>
+          <option value="25" selected>25m</option>
+          <option value="30">30m</option>
+          <option value="40">40m</option>
+          <option value="60">60m</option>
+        </select>
+        <div style="flex:1;"></div>
+        <button class="btn primary sm" style="height:28px;padding:0 11px;" onclick="submitMiniQuickLog()">记</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div class="toast" id="toast">
+    <span id="toast-msg"></span>
+    <button class="toast-undo" id="toast-undo-btn" style="display:none;" onclick="undoLastAction()">撤销</button>
+  </div>
+
+<script>
+// Tell app_desktop.py this HTML already has full native controls & persistence
+window.__IELTS_NATIVE_UI__ = true;
+
+let EXAM_DATE = "";
+let EXAM_TYPE = "academic";
+let TARGET_OVERALL = 6.5;
+let TARGET_SUM = 25.0;
+let MIN_BAND = 0.0;
+let DAY_CUTOFF_HOUR = 4;
+const RING_LEN = 2 * Math.PI * 78;
+const SKILL_NAME = { L: "听力", R: "阅读", W: "写作", S: "口语", V: "背词", T: "其他" };
+
+let appState = null;
+let memoryMtime = 0;
+let trackerRows = [];
+let appInfo = null;
+let isDesktop = false;
+let isOnTop = false;
+let isMiniMode = false;
+let isMiniExpanded = false;
+let currentTheme = "light";
+let selectedHmDate = null;
+
+// Timer state
+let timerMode = "countdown";
+let timerTotalSec = 40 * 60;
+let timerRemainSec = 40 * 60;
+let timerElapsedSec = 0;
+let timerRunning = false;
+let timerHandle = null;
+let timerPersistTick = 0;
+let activeSkill = "L";
+let activeTaskId = null;
+let activeTaskTitle = null;
+let dailyPlanTasks = [];
+let dailyPlanMtime = 0;
+let pendingRecovery = null;
+
+// Settlement modal state
+let settleDurationMin = 40;
+let settleRating = 5;
+let settleBand = null;
+let settleScope = "full_mock"; // "full_mock" | "passage"
+let settleTotalQ = 40;
+let settleErrTag = "";
+let toastTimer = null;
+
+// Offline Brown Noise state (Web Audio API)
+let audioCtx = null;
+let noiseNode = null;
+let noiseGain = null;
+let noiseFilter = null;
+let noiseOn = false;
+let noiseVolume = 0.35;
+
+// ============================================================
+// Helpers
+// ============================================================
+function todayISO() {
+  const ch = [0, 2, 4].includes(Number(DAY_CUTOFF_HOUR)) ? Number(DAY_CUTOFF_HOUR) : 4;
+  const d = new Date(Date.now() - ch * 3600 * 1000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function selectedLogDate() {
+  const el = document.getElementById("qp-date-override");
+  return (el && el.value) ? el.value : todayISO();
+}
+function daysUntilExam() {
+  if (!EXAM_DATE) return null;
+  const a = new Date(todayISO() + "T00:00:00");
+  const b = new Date(EXAM_DATE + "T00:00:00");
+  if (isNaN(b.getTime())) return null;
+  return Math.max(0, Math.round((b - a) / 86400000));
+}
+function rawToL(c) {
+  c = Math.round(Number(c) || 0);
+  if (c >= 39) return 9; if (c >= 37) return 8.5; if (c >= 35) return 8;
+  if (c >= 32) return 7.5; if (c >= 30) return 7; if (c >= 26) return 6.5;
+  if (c >= 23) return 6; if (c >= 18) return 5.5; if (c >= 16) return 5;
+  if (c >= 13) return 4.5; if (c >= 10) return 4; return 3.5;
+}
+function rawToR(c, examType) {
+  c = Math.round(Number(c) || 0);
+  const et = String(examType || EXAM_TYPE || "academic").toLowerCase();
+  if (et.startsWith("g")) {
+    // Official IELTS General Training Reading conversion
+    if (c >= 40) return 9; if (c >= 39) return 8.5; if (c >= 37) return 8;
+    if (c >= 36) return 7.5; if (c >= 34) return 7; if (c >= 32) return 6.5;
+    if (c >= 30) return 6; if (c >= 27) return 5.5; if (c >= 23) return 5;
+    if (c >= 19) return 4.5; if (c >= 15) return 4; return 3.5;
+  }
+  // Official IELTS Academic Reading conversion
+  if (c >= 39) return 9; if (c >= 37) return 8.5; if (c >= 35) return 8;
+  if (c >= 33) return 7.5; if (c >= 30) return 7; if (c >= 27) return 6.5;
+  if (c >= 23) return 6; if (c >= 19) return 5.5; if (c >= 15) return 5;
+  if (c >= 13) return 4.5; if (c >= 10) return 4; return 3.5;
+}
+function roundHalf(x) { return Math.min(9, Math.max(3.5, Math.round(x * 2) / 2)); }
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function showToast(msg, canUndo = false) {
+  document.getElementById("toast-msg").textContent = msg;
+  document.getElementById("toast-undo-btn").style.display = canUndo && isDesktop ? "inline-block" : "none";
+  const el = document.getElementById("toast");
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), canUndo ? 4500 : 2800);
+}
+
+// Gentle completion chime (pure Web Audio API)
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.14 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.42);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.14);
+      o.stop(ctx.currentTime + i * 0.14 + 0.44);
+    });
+  } catch (e) {}
+}
+
+// ============================================================
+// Theme (Pure White Light Default <-> Charcoal Black Night)
+// ============================================================
+function applyTheme(theme) {
+  currentTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", currentTheme);
+  document.getElementById("btn-theme").textContent = currentTheme === "dark" ? "☀" : "☾";
+  document.getElementById("btn-theme").title = currentTheme === "dark" ? "切换到纯白昼间模式" : "切换到炭黑夜间模式";
+  if (appState && appState.last_probability && appState.last_probability.histogram) {
+    drawHist(appState.last_probability.histogram);
+  }
+}
+
+async function toggleTheme() {
+  const next = currentTheme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem("ielts_theme", next); } catch (e) {}
+  if (isDesktop) {
+    await window.pywebview.api.update_settings({ theme: next });
+  }
+}
+
+// ============================================================
+// Offline Brown Noise Generator (Web Audio API)
+// ============================================================
+function ensureBrownNoise() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!noiseNode) {
+    const bufferSize = audioCtx.sampleRate * 4;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      // Classic leaky-integrator Brownian noise
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+      data[i] *= 3.2;
+    }
+    noiseNode = audioCtx.createBufferSource();
+    noiseNode.buffer = buffer;
+    noiseNode.loop = true;
+
+    noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = "lowpass";
+    noiseFilter.frequency.value = 380;
+    noiseFilter.Q.value = 0.7;
+
+    noiseGain = audioCtx.createGain();
+    noiseGain.gain.value = 0.0001;
+
+    noiseNode.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noiseNode.start();
+  }
+}
+
+function toggleBrownNoise() {
+  noiseOn = !noiseOn;
+  try {
+    if (noiseOn) {
+      ensureBrownNoise();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      noiseGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      noiseGain.gain.setTargetAtTime(Math.max(0.001, noiseVolume * 0.42), audioCtx.currentTime, 0.12);
+    } else if (noiseGain && audioCtx) {
+      noiseGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      noiseGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
+    }
+  } catch (e) {}
+  const btn = document.getElementById("btn-noise");
+  btn.classList.toggle("active", noiseOn);
+  btn.textContent = noiseOn ? "褐噪音 · 开" : "褐噪音 · 关";
+}
+
+function setBrownNoiseVol(v) {
+  noiseVolume = Math.max(0, Math.min(1, parseFloat(v) || 0));
+  document.getElementById("noise-pct").textContent = Math.round(noiseVolume * 100) + "%";
+  if (noiseOn && noiseGain && audioCtx) {
+    noiseGain.gain.setTargetAtTime(Math.max(0.001, noiseVolume * 0.42), audioCtx.currentTime, 0.06);
+  }
+  if (isDesktop) {
+    window.pywebview.api.update_settings({ brown_noise_volume: noiseVolume });
+  }
+}
+
+// ============================================================
+// 3-Step Visual Quick-Pick Card ("点选速记")
+// ============================================================
+const qpState = {
+  skill: "R",       // L | R | W | S | V | T | SLEEP
+  minutes: 30,      // number or null (不记时长)
+  sleepHours: 7.0,  // used when skill === 'SLEEP'
+  useRaw: false,    // L/R toggle for recording raw score
+  scoreScope: "full_mock", // "full_mock" | "passage"
+  totalQ: { L: 40, R: 40 },
+  rawScore: { L: 18, R: 20 },
+  band: { W: null, S: null },
+  vocabNew: "",
+  vocabReview: "",
+};
+let miniQuickSkill = "R";
+
+function qpSelectSkill(sk) {
+  qpState.skill = sk;
+  const defaultMin = { L: 30, R: 30, W: 40, S: 15, V: 25, T: 60 };
+  if (sk !== "SLEEP" && qpState.minutes !== null && !document.getElementById("qp-custom-min")?.value) {
+    qpState.minutes = defaultMin[sk] || 30;
+  }
+  document.querySelectorAll("#qp-skill-pills .qp-btn").forEach(b => b.classList.toggle("active", b.dataset.qskill === sk));
+  renderQpDurationRow();
+  renderQpScoreRow();
+  updateQpSummary();
+}
+
+function renderQpDurationRow() {
+  const lbl = document.getElementById("qp-dur-label");
+  const pills = document.getElementById("qp-dur-pills");
+  if (qpState.skill === "SLEEP") {
+    lbl.textContent = "睡眠";
+    const opts = [6.0, 6.5, 7.0, 7.5, 8.0];
+    const isPreset = opts.some(v => Math.abs(v - qpState.sleepHours) < 0.01);
+    pills.innerHTML = opts.map(v =>
+      `<button class="qp-btn ${Math.abs(v - qpState.sleepHours) < 0.01 ? "active" : ""}" onclick="qpPickSleep(${v})">${v}h</button>`
+    ).join("") + `<span class="qp-custom">自填<input type="number" step="0.25" min="2" max="14" id="qp-custom-sleep" value="${isPreset ? "" : qpState.sleepHours}" placeholder="h" oninput="qpCustomSleep(this.value)" /></span>`;
+  } else {
+    lbl.textContent = "时长";
+    const opts = [15, 25, 30, 40, 60];
+    const isPreset = qpState.minutes !== null && opts.includes(qpState.minutes);
+    pills.innerHTML =
+      `<button class="qp-btn ghost-opt ${qpState.minutes === null ? "active" : ""}" onclick="qpPickMinutes(null)">不记时长</button>` +
+      opts.map(m =>
+        `<button class="qp-btn ${qpState.minutes === m ? "active" : ""}" onclick="qpPickMinutes(${m})">${m}m</button>`
+      ).join("") +
+      `<span class="qp-custom"><input type="number" step="5" min="1" max="240" id="qp-custom-min" value="${qpState.minutes !== null && !isPreset ? qpState.minutes : ""}" placeholder="自填" oninput="qpCustomMin(this.value)" />分</span>`;
+  }
+}
+
+function qpPickMinutes(m) {
+  qpState.minutes = m;
+  renderQpDurationRow();
+  updateQpSummary();
+}
+function qpCustomMin(val) {
+  const n = parseInt(val, 10);
+  if (!isNaN(n) && n >= 1 && n <= 240) {
+    qpState.minutes = n;
+    document.querySelectorAll("#qp-dur-pills .qp-btn").forEach(b => b.classList.remove("active"));
+    updateQpSummary();
+  }
+}
+function qpPickSleep(h) {
+  qpState.sleepHours = h;
+  renderQpDurationRow();
+  updateQpSummary();
+}
+function qpCustomSleep(val) {
+  const n = parseFloat(val);
+  if (!isNaN(n) && n >= 2 && n <= 14) {
+    qpState.sleepHours = n;
+    document.querySelectorAll("#qp-dur-pills .qp-btn").forEach(b => b.classList.remove("active"));
+    updateQpSummary();
+  }
+}
+
+function renderQpScoreRow() {
+  const row = document.getElementById("qp-score-row");
+  const body = document.getElementById("qp-score-body");
+  const sk = qpState.skill;
+
+  if (sk === "L" || sk === "R") {
+    row.style.display = "flex";
+    const isPass = qpState.scoreScope === "passage";
+    const total = isPass ? Math.min(40, Math.max(1, qpState.totalQ[sk] || 13)) : 40;
+    if (qpState.rawScore[sk] > total) qpState.rawScore[sk] = total;
+    const cur = qpState.rawScore[sk];
+    const est40 = isPass ? Math.round((cur / total) * 40) : cur;
+    const band = sk === "L" ? rawToL(est40) : rawToR(est40);
+    const scopeHint = isPass ? `单篇 ${cur}/${total} ≈ ${band.toFixed(1)} (不改模考基线)` : `${cur}/40 ≈ ${band.toFixed(1)}`;
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;width:100%;">
+        <button class="qp-btn ghost-opt ${!qpState.useRaw ? "active" : ""}" onclick="qpToggleUseRaw(false)">不记分</button>
+        <button class="qp-btn ${qpState.useRaw && !isPass ? "active" : ""}" onclick="qpSetScope('full_mock')">全套模考(40题)</button>
+        <button class="qp-btn ${qpState.useRaw && isPass ? "active" : ""}" onclick="qpSetScope('passage')">单篇/Part</button>
+        ${isPass ? `
+          <span style="display:inline-flex;align-items:center;gap:3px;margin-left:2px;">
+            ${[10,13,14,20].map(q => `<button class="qp-btn ${total===q?'active':''}" style="height:24px;padding:0 6px;font-size:11px;" onclick="qpSetTotalQ(${q})">${q}</button>`).join("")}
+            <input type="number" min="1" max="40" value="${total}" style="width:42px;height:24px;font-size:11px;padding:0 3px;text-align:center;" oninput="qpSetTotalQ(this.value)" title="自定义总题数" />题
+          </span>` : ""}
+      </div>
+      <div class="qp-slider-wrap" style="opacity:${qpState.useRaw ? "1" : "0.42"};margin-top:4px;width:100%;">
+        <button class="qp-step" onclick="qpStepRaw(-1)" title="减1题">−</button>
+        <input type="range" min="0" max="${total}" step="1" id="qp-raw-slider" value="${cur}" oninput="qpSlideRaw(this.value)" />
+        <button class="qp-step" onclick="qpStepRaw(1)" title="加1题">+</button>
+        <span class="qp-score-badge ${qpState.useRaw ? "" : "muted"}" id="qp-raw-badge" style="min-width:130px;">${qpState.useRaw ? scopeHint : "未开启计分"}</span>
+      </div>`;
+  } else if (sk === "W" || sk === "S") {
+    row.style.display = "flex";
+    const curB = qpState.band[sk];
+    const bands = [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0];
+    body.innerHTML = `<div class="qp-pills">` +
+      `<button class="qp-btn ghost-opt ${curB === null ? "active" : ""}" onclick="qpPickBand(null)">不记分</button>` +
+      bands.map(b =>
+        `<button class="qp-btn ${curB === b ? "active" : ""}" onclick="qpPickBand(${b})">${b.toFixed(1)}</button>`
+      ).join("") + `</div>`;
+  } else if (sk === "V") {
+    row.style.display = "flex";
+    body.innerHTML = `
+      <span class="qp-custom">新学(选填)<input type="number" min="0" max="500" id="qp-vnew" value="${qpState.vocabNew}" placeholder="0" oninput="qpState.vocabNew=this.value;updateQpSummary();" />词</span>
+      <span class="qp-custom" style="margin-left:8px;">复习(选填)<input type="number" min="0" max="1000" id="qp-vrev" value="${qpState.vocabReview}" placeholder="0" oninput="qpState.vocabReview=this.value;updateQpSummary();" />词</span>`;
+  } else {
+    row.style.display = "none";
+  }
+}
+
+function qpToggleUseRaw(on) {
+  qpState.useRaw = Boolean(on);
+  renderQpScoreRow();
+  updateQpSummary();
+}
+function qpSetScope(scope) {
+  qpState.scoreScope = scope;
+  qpState.useRaw = true;
+  const sk = qpState.skill;
+  if (scope === "full_mock") {
+    qpState.totalQ[sk] = 40;
+  } else if (qpState.totalQ[sk] === 40) {
+    qpState.totalQ[sk] = sk === "R" ? 13 : 10;
+    qpState.rawScore[sk] = Math.min(qpState.rawScore[sk], qpState.totalQ[sk]);
+  }
+  renderQpScoreRow();
+  updateQpSummary();
+}
+function qpSetTotalQ(q) {
+  const n = Math.max(1, Math.min(40, parseInt(q, 10) || 13));
+  const sk = qpState.skill;
+  qpState.totalQ[sk] = n;
+  qpState.scoreScope = n === 40 ? "full_mock" : "passage";
+  if (qpState.rawScore[sk] > n) qpState.rawScore[sk] = n;
+  qpState.useRaw = true;
+  renderQpScoreRow();
+  updateQpSummary();
+}
+function qpSlideRaw(val) {
+  const sk = qpState.skill;
+  const isPass = qpState.scoreScope === "passage";
+  const total = isPass ? Math.max(1, qpState.totalQ[sk] || 13) : 40;
+  qpState.rawScore[sk] = Math.max(0, Math.min(total, parseInt(val, 10) || 0));
+  qpState.useRaw = true;
+  const cur = qpState.rawScore[sk];
+  const est40 = isPass ? Math.round((cur / total) * 40) : cur;
+  const band = sk === "L" ? rawToL(est40) : rawToR(est40);
+  const badge = document.getElementById("qp-raw-badge");
+  if (badge) {
+    badge.className = "qp-score-badge";
+    badge.textContent = isPass ? `单篇 ${cur}/${total} ≈ ${band.toFixed(1)} (不改模考基线)` : `${cur}/40 ≈ ${band.toFixed(1)}`;
+  }
+  const wrap = document.querySelector("#qp-score-body .qp-slider-wrap");
+  if (wrap) wrap.style.opacity = "1";
+  updateQpSummary();
+}
+function qpStepRaw(delta) {
+  const sk = qpState.skill;
+  const total = qpState.scoreScope === "passage" ? Math.max(1, qpState.totalQ[sk] || 13) : 40;
+  qpState.rawScore[sk] = Math.max(0, Math.min(total, qpState.rawScore[sk] + delta));
+  qpState.useRaw = true;
+  renderQpScoreRow();
+  updateQpSummary();
+}
+function qpPickBand(b) {
+  qpState.band[qpState.skill] = b;
+  renderQpScoreRow();
+  updateQpSummary();
+}
+
+function qpBuildPayload() {
+  const sk = qpState.skill;
+  const logDate = selectedLogDate();
+  if (sk === "SLEEP") {
+    return { date: logDate, sleep_hours: qpState.sleepHours, note: `睡眠 ${qpState.sleepHours}h` };
+  }
+  const p = { date: logDate, skill: sk };
+  const notes = [];
+  if (qpState.minutes !== null && qpState.minutes > 0) {
+    p.duration_min = qpState.minutes;
+    notes.push(`${SKILL_NAME[sk]} ${qpState.minutes}m`);
+  }
+  if ((sk === "L" || sk === "R") && qpState.useRaw) {
+    const isPass = qpState.scoreScope === "passage";
+    const total = isPass ? Math.max(1, qpState.totalQ[sk] || 13) : 40;
+    p.score_scope = isPass ? "passage" : "full_mock";
+    p.total_questions = total;
+    if (sk === "L") p.listening_correct = qpState.rawScore.L;
+    else p.reading_correct = qpState.rawScore.R;
+    notes.push(`${isPass ? "单篇" : "全模"}${sk} ${qpState.rawScore[sk]}/${total}`);
+  } else if ((sk === "W" || sk === "S") && qpState.band[sk] !== null) {
+    if (sk === "W") p.writing_band = qpState.band.W;
+    if (sk === "S") p.speaking_band = qpState.band.S;
+    notes.push(`${sk} ${qpState.band[sk].toFixed(1)}`);
+  } else if (sk === "V") {
+    const vn = parseInt(qpState.vocabNew, 10);
+    const vr = parseInt(qpState.vocabReview, 10);
+    if (!isNaN(vn) && vn > 0) { p.vocab_new = vn; notes.push(`新词+${vn}`); }
+    if (!isNaN(vr) && vr > 0) { p.vocab_review = vr; notes.push(`复习+${vr}`); }
+  }
+  if (notes.length === 0) return null;
+  p.note = "点选记录：" + notes.join(" ");
+  return p;
+}
+
+function updateQpSummary() {
+  const sumEl = document.getElementById("qp-summary");
+  const btn = document.getElementById("qp-save-btn");
+  const p = qpBuildPayload();
+  if (!p) {
+    sumEl.innerHTML = `请至少选择「时长」或「成绩/词数」`;
+    btn.disabled = true;
+    return;
+  }
+  btn.disabled = false;
+  const parts = [];
+  if (p.skill && p.duration_min) parts.push(`${SKILL_NAME[p.skill]} ${Math.round(p.duration_min)}m`);
+  if (p.listening_correct != null) {
+    const t = p.total_questions || 40;
+    const est40 = t === 40 ? p.listening_correct : Math.round((p.listening_correct / t) * 40);
+    parts.push(`${t === 40 ? "全模" : "单篇"}${p.listening_correct}/${t} ≈ ${rawToL(est40).toFixed(1)}`);
+  }
+  if (p.reading_correct != null) {
+    const t = p.total_questions || 40;
+    const est40 = t === 40 ? p.reading_correct : Math.round((p.reading_correct / t) * 40);
+    parts.push(`${t === 40 ? "全模" : "单篇"}${p.reading_correct}/${t} ≈ ${rawToR(est40).toFixed(1)}`);
+  }
+  if (p.writing_band != null) parts.push(`${p.duration_min ? "" : "写作 "}${p.writing_band.toFixed(1)} 分`);
+  if (p.speaking_band != null) parts.push(`${p.duration_min ? "" : "口语 "}${p.speaking_band.toFixed(1)} 分`);
+  if (p.vocab_new != null) parts.push(`新词+${p.vocab_new}`);
+  if (p.vocab_review != null) parts.push(`复习+${p.vocab_review}`);
+  if (p.sleep_hours != null) parts.push(`睡眠 ${p.sleep_hours}h`);
+  sumEl.innerHTML = `即将记入：<b>${esc(parts.join(" · "))}</b>`;
+}
+
+async function qpSubmit() {
+  const payload = qpBuildPayload();
+  if (!payload) return;
+  await executeQuickLog(payload);
+}
+
+function miniPickSkill(sk) {
+  miniQuickSkill = sk;
+  document.querySelectorAll(".mini-quick-row .qp-btn").forEach(b => b.classList.toggle("active", b.dataset.mskill === sk));
+}
+
+async function submitMiniQuickLog() {
+  const mins = parseInt(document.getElementById("mini-dur-sel").value, 10) || 25;
+  await executeQuickLog({
+    skill: miniQuickSkill,
+    duration_min: mins,
+    note: `悬浮条速记：${SKILL_NAME[miniQuickSkill]} ${mins}m`,
+  });
+  if (isMiniMode && isMiniExpanded) {
+    isMiniExpanded = false;
+    document.body.classList.remove("mini-expanded");
+    if (isDesktop) await window.pywebview.api.set_mini_mode(true, false, window.devicePixelRatio || 1);
+  }
+}
+
+async function executeQuickLog(payload) {
+  payload.date = payload.date || selectedLogDate();
+  if (isDesktop) {
+    const res = await window.pywebview.api.quick_log(payload);
+    if (res && res.ok) {
+      appState = res.state;
+      trackerRows = res.tracker_rows || trackerRows;
+      if (Array.isArray(res.daily_plan)) {
+        dailyPlanTasks = res.daily_plan;
+        dailyPlanMtime = res.daily_plan_mtime || dailyPlanMtime;
+      }
+      renderAll();
+      showToast(`已记入：${res.summary}`, res.can_undo);
+    } else {
+      showToast("保存失败：" + (res ? res.error : ""));
+    }
+  } else {
+    showToast(`预览模式：已构建记录`);
+  }
+}
+
+async function undoLastAction() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.undo_last_quick_log();
+  if (res && res.ok) {
+    appState = res.state;
+    trackerRows = res.tracker_rows || trackerRows;
+    if (Array.isArray(res.daily_plan)) {
+      dailyPlanTasks = res.daily_plan;
+      dailyPlanMtime = res.daily_plan_mtime || dailyPlanMtime;
+    }
+    renderAll();
+    showToast("已撤销上一条记录");
+  }
+}
+
+// ============================================================
+// Today's Full Combat Checklist (6-9 tasks, Hot-Reloaded from daily_plan.json)
+// ============================================================
+let planFilter = "all";
+
+function getTodayTasks() {
+  if (Array.isArray(dailyPlanTasks) && dailyPlanTasks.length > 0) return dailyPlanTasks;
+  return [
+    { id: "fallback-1", slot: "上午", priority: "must", title: "精听 1 篇 Part 1/2 并复盘错题", criteria: "P1≥8/10，错句跟读3遍", subject: "L", minutes: 35, done: false },
+    { id: "fallback-2", slot: "下午", priority: "must", title: "限时阅读 1 篇 + 标注同义替换", criteria: "17-20m完成并抄10组替换", subject: "R", minutes: 30, done: false },
+    { id: "fallback-3", slot: "晚间", priority: "must", title: "口语 Part 1/2 开口录音", criteria: "说满100秒，无≥3s冷场", subject: "S", minutes: 25, done: false },
+  ];
+}
+
+function setPlanFilter(mode) {
+  planFilter = mode;
+  document.querySelectorAll(".plan-filter-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === mode);
+  });
+  renderDailyTasks();
+}
+
+function toggleAddTaskForm(forceOpen) {
+  const form = document.getElementById("task-add-form");
+  const open = typeof forceOpen === "boolean" ? forceOpen : !form.classList.contains("open");
+  form.classList.toggle("open", open);
+  if (open) {
+    document.getElementById("add-title").focus();
+  }
+}
+
+async function submitAddTask() {
+  const title = document.getElementById("add-title").value.trim();
+  if (!title) { showToast("请填写任务内容"); return; }
+  const slot = document.getElementById("add-slot").value;
+  const priority = document.getElementById("add-prio").value;
+  const subject = document.getElementById("add-subj").value;
+  const minutes = Math.max(5, Math.min(180, parseInt(document.getElementById("add-min").value, 10) || 30));
+  const criteria = document.getElementById("add-criteria").value.trim();
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  tasks.push({
+    id: `u-${Date.now().toString(36).slice(-5)}`,
+    slot,
+    priority,
+    title,
+    criteria,
+    subject,
+    minutes,
+    done: false,
+  });
+  document.getElementById("add-title").value = "";
+  document.getElementById("add-criteria").value = "";
+  toggleAddTaskForm(false);
+  await persistTasks(tasks);
+  renderDailyTasks();
+  showToast("已添加到今日作战清单");
+}
+
+function renderDailyTasks() {
+  const allTasks = getTodayTasks();
+  const doneCount = allTasks.filter(t => t.done).length;
+  const totalMin = allTasks.reduce((s, t) => s + (parseInt(t.minutes, 10) || 0), 0);
+  const doneMin = allTasks.filter(t => t.done).reduce((s, t) => s + (parseInt(t.minutes, 10) || 0), 0);
+  const pct = totalMin > 0 ? Math.round((doneMin / totalMin) * 100) : (allTasks.length ? Math.round((doneCount / allTasks.length) * 100) : 0);
+
+  const progEl = document.getElementById("plan-progress-text");
+  if (progEl) progEl.textContent = `已完成 ${doneCount}/${allTasks.length} 项 · ${doneMin}/${totalMin}m`;
+  const fillEl = document.getElementById("plan-progress-fill");
+  if (fillEl) fillEl.style.width = `${pct}%`;
+
+  const indexed = allTasks.map((t, idx) => ({ t, idx }));
+  const filtered = indexed.filter(({ t }) => {
+    if (planFilter === "todo") return !t.done;
+    if (planFilter === "must") return (t.priority || "must") === "must";
+    return true;
+  });
+
+  const el = document.getElementById("daily-tasks-list");
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="task-empty">${planFilter === "todo" ? "当前筛选下没有未完成任务" : "暂无任务，点击右上角「+ 添加任务」"}</div>`;
+    return;
+  }
+
+  const slotOrder = ["上午", "下午", "晚间", ""];
+  const groups = new Map();
+  for (const s of slotOrder) groups.set(s, []);
+  for (const entry of filtered) {
+    const s = ["上午", "下午", "晚间"].includes(entry.t.slot) ? entry.t.slot : "";
+    groups.get(s).push(entry);
+  }
+
+  const htmlParts = [];
+  const hasNamedSlot = ["上午", "下午", "晚间"].some(s => groups.get(s).length > 0);
+  for (const s of slotOrder) {
+    const items = groups.get(s);
+    if (!items.length) continue;
+    // Sink completed tasks to the bottom inside each slot group
+    items.sort((a, b) => Number(!!a.t.done) - Number(!!b.t.done));
+    const slotDone = items.filter(x => x.t.done).length;
+    const slotMin = items.reduce((acc, x) => acc + (parseInt(x.t.minutes, 10) || 0), 0);
+    const labelText = s || (hasNamedSlot ? "未分组" : "");
+    const headerHtml = labelText
+      ? `<div class="slot-label"><span>${labelText}</span><span>${slotDone}/${items.length} 项 · ${slotMin}m</span></div>`
+      : "";
+    const rowsHtml = items.map(({ t, idx }) => {
+      const sk = t.subject || t.skill || "L";
+      const prio = (t.priority || "must") === "boost" ? "boost" : "must";
+      const crit = (t.criteria || "").trim();
+      return `
+        <div class="task-row ${t.done ? "done" : ""}">
+          <button class="task-check" onclick="toggleTaskDone(${idx})" title="标记完成">${t.done ? "✓" : ""}</button>
+          <span class="task-prio ${prio}" onclick="toggleTaskPriority(${idx})" title="点击切换 保底必做 / 冲刺加练">${prio === "must" ? "保底" : "冲刺"}</span>
+          <div class="task-main">
+            <div class="task-text" ondblclick="editTaskTitle(${idx}, this)" onclick="startTaskTimer(${idx})" title="单击开始计时，双击改文字">${esc(t.title)}</div>
+            ${crit ? `<div class="task-criteria" ondblclick="editTaskCriteria(${idx}, this)" title="双击修改验收标准">达标线：${esc(crit)}</div>` : ""}
+          </div>
+          <span class="task-tag" onclick="cycleTaskSkill(${idx})" title="点击切换科目">${SKILL_NAME[sk] || sk}</span>
+          <span class="task-tag" onclick="editTaskMinutes(${idx}, this)" title="点击修改分钟数">${t.minutes}m</span>
+          <button class="task-play" onclick="startTaskTimer(${idx})">开始</button>
+          <button class="task-del" onclick="deleteTask(${idx})" title="删除此项">×</button>
+        </div>`;
+    }).join("");
+    htmlParts.push(`<div class="slot-group">${headerHtml}${rowsHtml}</div>`);
+  }
+  el.innerHTML = htmlParts.join("");
+}
+
+async function toggleTaskPriority(idx) {
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  tasks[idx].priority = (tasks[idx].priority || "must") === "must" ? "boost" : "must";
+  await persistTasks(tasks);
+  renderDailyTasks();
+}
+
+async function deleteTask(idx) {
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  tasks.splice(idx, 1);
+  await persistTasks(tasks);
+  renderDailyTasks();
+}
+
+function editTaskCriteria(idx, node) {
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "task-edit-input";
+  input.value = tasks[idx].criteria || "";
+  node.replaceWith(input);
+  input.focus();
+  input.select();
+  const finish = async () => {
+    tasks[idx].criteria = input.value.trim();
+    await persistTasks(tasks);
+    renderDailyTasks();
+  };
+  input.onblur = finish;
+  input.onkeydown = e => { if (e.key === "Enter") finish(); if (e.key === "Escape") renderDailyTasks(); };
+}
+
+async function persistTasks(tasks) {
+  dailyPlanTasks = tasks;
+  if (isDesktop) {
+    const res = await window.pywebview.api.save_daily_plan_tasks(todayISO(), tasks);
+    if (res && res.ok) dailyPlanMtime = res.mtime || dailyPlanMtime;
+  }
+}
+
+async function refreshDailyPlan(showMsg = false) {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.load_daily_plan(todayISO());
+  if (res && res.ok) {
+    dailyPlanTasks = res.tasks || [];
+    dailyPlanMtime = res.mtime || dailyPlanMtime;
+    renderDailyTasks();
+    if (showMsg) showToast(`已刷新 ${res.date} 任务（${dailyPlanTasks.length} 条）`);
+  }
+}
+
+function startDailyPlanPolling() {
+  if (!isDesktop) return;
+  setInterval(async () => {
+    try {
+      // 1) Check external daily_plan.json updates (partial DOM refresh only — never interrupts timer/brown noise!)
+      const res = await window.pywebview.api.check_daily_plan_update(dailyPlanMtime, todayISO());
+      if (res && res.ok && res.changed) {
+        dailyPlanTasks = res.tasks || [];
+        dailyPlanMtime = res.mtime || dailyPlanMtime;
+        renderDailyTasks();
+        showToast("已同步今日作战清单");
+      }
+      // 2) Check external ielts_memory.json updates from sync_from_tutor.py (partial stats/history/checklist refresh only!)
+      if (window.pywebview.api.check_memory_update) {
+        const mr = await window.pywebview.api.check_memory_update(memoryMtime, todayISO());
+        if (mr && mr.ok && mr.changed) {
+          memoryMtime = mr.memory_mtime || memoryMtime;
+          if (mr.external) {
+            appState = mr.state;
+            trackerRows = mr.tracker_rows || trackerRows;
+            if (Array.isArray(mr.daily_plan)) {
+              dailyPlanTasks = mr.daily_plan;
+              dailyPlanMtime = mr.daily_plan_mtime || dailyPlanMtime;
+            }
+            // Partial refresh: stats, heatmap, sessions, mock table, checklist ONLY (timer & brown noise untouched!)
+            renderAll();
+            showToast("已同步老师记录");
+          }
+        }
+      }
+    } catch (e) {}
+  }, 3000);
+}
+
+async function toggleTaskDone(idx) {
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  tasks[idx].done = !tasks[idx].done;
+  await persistTasks(tasks);
+  renderDailyTasks();
+}
+
+async function cycleTaskSkill(idx) {
+  const order = ["L", "R", "W", "S", "V", "T"];
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  const cur = tasks[idx].subject || tasks[idx].skill || "L";
+  tasks[idx].subject = order[(order.indexOf(cur) + 1) % order.length];
+  await persistTasks(tasks);
+  renderDailyTasks();
+}
+
+function editTaskMinutes(idx, node) {
+  const tasks = getTodayTasks().map(x => Object.assign({}, x));
+  const inp = document.createElement("input");
+  inp.type = "number";
+  inp.min = "5"; inp.max = "180"; inp.step = "5";
+  inp.value = tasks[idx].minutes;
+  inp.style.cssText = "width:54px;height:24px;font-size:11.5px;padding:0 4px;text-align:center;";
+  node.replaceWith(inp);
+  inp.focus(); inp.select();
+  const done = async () => {
+    const v = parseInt(inp.value, 10);
+    if (!isNaN(v) && v >= 5 && v <= 180) tasks[idx].minutes = v;
+    await persistTasks(tasks);
+    renderDailyTasks();
+  };
+  inp.onblur = done;
+  inp.onkeydown = e => { if (e.key === "Enter") done(); if (e.key === "Escape") renderDailyTasks(); };
+}
+
+function editTaskTitle(idx, node) {
+  const tasks = getTodayTasks();
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "task-edit-input";
+  input.value = tasks[idx].title;
+  node.replaceWith(input);
+  input.focus();
+  input.select();
+  const finish = async () => {
+    const val = input.value.trim();
+    if (val) tasks[idx].title = val;
+    await persistTasks(tasks);
+    renderDailyTasks();
+  };
+  input.onblur = finish;
+  input.onkeydown = e => {
+    if (e.key === "Enter") finish();
+    if (e.key === "Escape") renderDailyTasks();
+  };
+}
+
+function startTaskTimer(idx) {
+  const t = getTodayTasks()[idx];
+  const sk = t.subject || t.skill || "L";
+  activeTaskId = t.id || null;
+  activeTaskTitle = t.title || null;
+  selectSkill(sk);
+  selectDuration(t.minutes || 30);
+  if (!timerRunning) toggleTimer();
+  showToast(`已开始：${t.title}`);
+}
+
+function applyTimerCustomMin() {
+  const v = parseInt(document.getElementById("timer-custom-min").value, 10);
+  if (!isNaN(v) && v >= 1 && v <= 240) {
+    selectDuration(v);
+    document.querySelectorAll("#dur-row .dur-chip").forEach(b => b.classList.remove("active"));
+  }
+}
+
+function getActiveTimerSnapshot() {
+  return {
+    running: timerRunning,
+    mode: timerMode,
+    skill: activeSkill,
+    total_sec: timerTotalSec,
+    remain_sec: timerRemainSec,
+    elapsed_sec: timerElapsedSec,
+    task_id: activeTaskId,
+    task_title: activeTaskTitle,
+    study_date: todayISO(),
+  };
+}
+window.__getActiveTimerSnapshot = getActiveTimerSnapshot;
+
+function persistActiveTimer(force = false) {
+  if (!isDesktop) return;
+  const hasProgress = (timerMode === "countdown" && timerRemainSec > 0 && timerRemainSec < timerTotalSec)
+    || (timerMode === "stopwatch" && timerElapsedSec >= 30);
+  if (timerRunning || hasProgress || force) {
+    window.pywebview.api.save_active_timer(getActiveTimerSnapshot());
+  }
+}
+
+function clearPersistedTimer() {
+  if (isDesktop) window.pywebview.api.clear_active_timer();
+}
+
+function acceptTimerRecovery() {
+  if (pendingRecovery) {
+    activeSkill = pendingRecovery.skill || "L";
+    timerMode = pendingRecovery.mode || "countdown";
+    timerTotalSec = Number(pendingRecovery.total_sec) || 2400;
+    timerRemainSec = Number(pendingRecovery.remain_sec) || timerTotalSec;
+    timerElapsedSec = Number(pendingRecovery.elapsed_sec) || 0;
+    activeTaskId = pendingRecovery.task_id || null;
+    activeTaskTitle = pendingRecovery.task_title || null;
+    selectSkill(activeSkill);
+    updateTimerUI();
+    showToast("已恢复未完成的倒计时，点击「开始专注」继续");
+  }
+  pendingRecovery = null;
+  document.getElementById("recover-modal").classList.remove("open");
+}
+
+function discardTimerRecovery() {
+  pendingRecovery = null;
+  clearPersistedTimer();
+  document.getElementById("recover-modal").classList.remove("open");
+}
+
+// ============================================================
+// Minimalist Timer & 1-Second Settlement Modal
+// ============================================================
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function updateTimerUI() {
+  const clockText = timerMode === "countdown" ? fmtClock(timerRemainSec) : fmtClock(timerElapsedSec);
+  document.getElementById("timer-display").textContent = clockText;
+  document.getElementById("mini-clock").textContent = clockText;
+  document.getElementById("mini-skill").textContent = SKILL_NAME[activeSkill];
+  document.getElementById("btn-start").textContent = timerRunning ? "暂停" : "开始专注";
+  document.getElementById("mini-start-btn").textContent = timerRunning ? "暂停" : "开始";
+
+  const arc = document.getElementById("timer-arc");
+  arc.style.strokeDasharray = RING_LEN.toFixed(2);
+  if (timerMode === "countdown") {
+    const frac = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
+    arc.style.strokeDashoffset = (RING_LEN * (1 - frac)).toFixed(2);
+    document.getElementById("timer-sub").textContent = `${SKILL_NAME[activeSkill]} · ${timerRunning ? "专注中" : `倒计时 ${Math.round(timerTotalSec / 60)} 分钟`}`;
+  } else {
+    const frac = (timerElapsedSec % 3600) / 3600;
+    arc.style.strokeDashoffset = (RING_LEN * (1 - frac)).toFixed(2);
+    document.getElementById("timer-sub").textContent = `${SKILL_NAME[activeSkill]} · ${timerRunning ? "正计时中" : "正计时"}`;
+  }
+}
+
+function selectSkill(sk) {
+  activeSkill = sk;
+  document.querySelectorAll("#skill-pills .skill-pill").forEach(b => b.classList.toggle("active", b.dataset.skill === sk));
+  updateTimerUI();
+}
+
+function selectDuration(min) {
+  stopTimer();
+  timerMode = "countdown";
+  timerTotalSec = min * 60;
+  timerRemainSec = timerTotalSec;
+  timerElapsedSec = 0;
+  document.querySelectorAll("#dur-row .dur-chip").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === min));
+  updateTimerUI();
+}
+
+function selectStopwatch() {
+  stopTimer();
+  timerMode = "stopwatch";
+  timerElapsedSec = 0;
+  document.querySelectorAll("#dur-row .dur-chip").forEach(b => b.classList.toggle("active", Number(b.dataset.min) === 0));
+  updateTimerUI();
+}
+
+function stopTimer() {
+  timerRunning = false;
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  persistActiveTimer(false);
+}
+
+function toggleTimer() {
+  if (timerRunning) { stopTimer(); updateTimerUI(); return; }
+  timerRunning = true;
+  timerPersistTick = 0;
+  persistActiveTimer(true);
+  updateTimerUI();
+  timerHandle = setInterval(() => {
+    timerPersistTick++;
+    if (timerMode === "countdown") {
+      timerRemainSec = Math.max(0, timerRemainSec - 1);
+      timerElapsedSec += 1;
+      updateTimerUI();
+      if (timerPersistTick % 10 === 0) persistActiveTimer(true);
+      if (timerRemainSec === 0) {
+        stopTimer();
+        clearPersistedTimer();
+        playChime();
+        if (isMiniMode) exitMiniMode();
+        openSettleModal(true);
+      }
+    } else {
+      timerElapsedSec += 1;
+      updateTimerUI();
+      if (timerPersistTick % 10 === 0) persistActiveTimer(true);
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  stopTimer();
+  timerRemainSec = timerTotalSec;
+  timerElapsedSec = 0;
+  activeTaskId = null;
+  activeTaskTitle = null;
+  clearPersistedTimer();
+  updateTimerUI();
+}
+
+function setSettleScope(scope) {
+  settleScope = scope;
+  if (scope === "full_mock") {
+    settleTotalQ = 40;
+  } else if (settleTotalQ === 40) {
+    settleTotalQ = activeSkill === "R" ? 13 : 10;
+  }
+  document.getElementById("st-scope-full").classList.toggle("active", scope === "full_mock");
+  document.getElementById("st-scope-pass").classList.toggle("active", scope === "passage");
+  document.getElementById("st-total-wrap").style.display = scope === "passage" ? "inline-flex" : "none";
+  document.getElementById("st-total-custom").value = settleTotalQ;
+  const sl = document.getElementById("settle-raw-slider");
+  sl.max = String(settleTotalQ);
+  if (parseInt(sl.value, 10) > settleTotalQ) sl.value = String(Math.round(settleTotalQ * 0.7));
+  document.getElementById("settle-scope-hint").textContent = scope === "passage"
+    ? "单篇练习仅作参考估算，不会覆盖模考基线与达标概率"
+    : "全套 40 题会更新模考基线与达标概率";
+  updateSettleRawPreview();
+}
+
+function setSettleTotal(q) {
+  const n = Math.max(1, Math.min(40, parseInt(q, 10) || 13));
+  settleTotalQ = n;
+  document.getElementById("st-total-custom").value = n;
+  const sl = document.getElementById("settle-raw-slider");
+  sl.max = String(n);
+  if (parseInt(sl.value, 10) > n) sl.value = String(n);
+  settleScope = n === 40 ? "full_mock" : "passage";
+  updateSettleRawPreview();
+}
+
+function toggleSettleErr(tag) {
+  settleErrTag = settleErrTag === tag ? "" : tag;
+  document.querySelectorAll("#settle-err-grid .qp-btn").forEach(b => b.classList.toggle("active", b.dataset.err === settleErrTag));
+}
+
+function openSettleModal(fromAutoFinish) {
+  stopTimer();
+  if (fromAutoFinish) {
+    settleDurationMin = Math.round(timerTotalSec / 60);
+  } else {
+    const spent = timerMode === "countdown"
+      ? Math.round((timerTotalSec - timerRemainSec) / 60)
+      : Math.round(timerElapsedSec / 60);
+    settleDurationMin = Math.max(1, spent || Math.round(timerTotalSec / 60));
+  }
+  settleRating = 5;
+  settleBand = null;
+  settleErrTag = "";
+  document.querySelectorAll("#settle-err-grid .qp-btn").forEach(b => b.classList.remove("active"));
+
+  document.getElementById("settle-title").textContent = fromAutoFinish ? "时间到，1 秒结算" : "完成并结算";
+  document.getElementById("settle-sub").textContent = `${SKILL_NAME[activeSkill]} · ${settleDurationMin} 分钟` + (activeTaskTitle ? ` · ${activeTaskTitle}` : "");
+
+  const rawSec = document.getElementById("settle-raw-section");
+  const bandSec = document.getElementById("settle-band-section");
+  if (activeSkill === "L" || activeSkill === "R") {
+    rawSec.style.display = "block";
+    bandSec.style.display = "none";
+    document.getElementById("settle-raw-slider").value = activeSkill === "L" ? 18 : 20;
+    setSettleScope("full_mock");
+  } else if (activeSkill === "W" || activeSkill === "S") {
+    rawSec.style.display = "none";
+    bandSec.style.display = "block";
+    const bands = [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0];
+    document.getElementById("settle-band-grid").innerHTML = bands.map(b =>
+      `<button class="band-btn" data-b="${b}" onclick="selectSettleBand(${b})">${b.toFixed(1)}</button>`
+    ).join("");
+  } else {
+    rawSec.style.display = "none";
+    bandSec.style.display = "none";
+  }
+  selectSettleRating(5);
+  document.getElementById("settle-modal").classList.add("open");
+}
+
+function updateSettleRawPreview() {
+  const c = parseInt(document.getElementById("settle-raw-slider").value, 10);
+  const est40 = settleScope === "passage" ? Math.round((c / Math.max(1, settleTotalQ)) * 40) : c;
+  const b = activeSkill === "L" ? rawToL(est40) : rawToR(est40);
+  document.getElementById("settle-raw-val").textContent = settleScope === "passage"
+    ? `${c}/${settleTotalQ} ≈ ${b.toFixed(1)}`
+    : `${c}/40 → ${b.toFixed(1)}`;
+}
+function selectSettleBand(b) {
+  settleBand = b;
+  document.querySelectorAll("#settle-band-grid .band-btn").forEach(el => el.classList.toggle("active", Number(el.dataset.b) === b));
+}
+function selectSettleRating(r) {
+  settleRating = r;
+  document.querySelectorAll("#settle-rating-row .rate-btn").forEach(el => el.classList.toggle("active", Number(el.dataset.r) === r));
+}
+function closeSettleModal() {
+  document.getElementById("settle-modal").classList.remove("open");
+  updateTimerUI();
+}
+
+async function confirmSettle(includeScore) {
+  const payload = {
+    skill: activeSkill,
+    duration_min: settleDurationMin,
+    adhd_focus_1_to_5: settleRating,
+    mode: timerMode,
+    note: activeTaskTitle ? `${activeTaskTitle} (${settleDurationMin}m)` : `${SKILL_NAME[activeSkill]}专注 ${settleDurationMin}m`,
+    completed_task_id: activeTaskId,
+  };
+  if (settleErrTag) payload.top_error_tag = settleErrTag;
+  if (includeScore && (activeSkill === "L" || activeSkill === "R")) {
+    payload.score_scope = settleScope;
+    payload.total_questions = settleTotalQ;
+    if (activeSkill === "L") payload.listening_correct = parseInt(document.getElementById("settle-raw-slider").value, 10);
+    if (activeSkill === "R") payload.reading_correct = parseInt(document.getElementById("settle-raw-slider").value, 10);
+  } else if (includeScore && (activeSkill === "W" || activeSkill === "S") && settleBand != null) {
+    if (activeSkill === "W") payload.writing_band = settleBand;
+    if (activeSkill === "S") payload.speaking_band = settleBand;
+  }
+  closeSettleModal();
+  resetTimer();
+  await executeQuickLog(payload);
+}
+
+// ============================================================
+// Mini Floating Pill Mode (380x76 Borderless Always-on-Top)
+// ============================================================
+async function enterMiniMode() {
+  isMiniMode = true;
+  isMiniExpanded = false;
+  document.body.classList.add("mini-mode");
+  document.body.classList.remove("mini-expanded");
+  if (isDesktop) {
+    const res = await window.pywebview.api.set_mini_mode(true, false, window.devicePixelRatio || 1);
+    if (res && res.ok) updatePinBtn(res.on_top);
+  }
+}
+
+async function exitMiniMode() {
+  isMiniMode = false;
+  isMiniExpanded = false;
+  document.body.classList.remove("mini-mode", "mini-expanded");
+  if (isDesktop) {
+    const res = await window.pywebview.api.set_mini_mode(false, false, window.devicePixelRatio || 1);
+    if (res && res.ok) updatePinBtn(res.on_top);
+  }
+}
+
+async function toggleMiniCmdDrawer() {
+  isMiniExpanded = !isMiniExpanded;
+  document.body.classList.toggle("mini-expanded", isMiniExpanded);
+  if (isDesktop) await window.pywebview.api.set_mini_mode(true, isMiniExpanded, window.devicePixelRatio || 1);
+}
+
+// Dragging support for borderless mini floating pill
+(function bindMiniDrag() {
+  let dragging = false, sx = 0, sy = 0;
+  const bar = document.getElementById("mini-drag-bar");
+  bar.addEventListener("mousedown", e => {
+    if (e.target.closest("button, input")) return;
+    dragging = true;
+    sx = e.screenX;
+    sy = e.screenY;
+  });
+  window.addEventListener("mousemove", e => {
+    if (!dragging || !isMiniMode || !isDesktop) return;
+    const dx = e.screenX - sx, dy = e.screenY - sy;
+    if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+      sx = e.screenX; sy = e.screenY;
+      window.pywebview.api.move_window_by(dx, dy);
+    }
+  });
+  window.addEventListener("mouseup", () => { dragging = false; });
+})();
+
+// ============================================================
+// Always on Top & Tabs
+// ============================================================
+function updatePinBtn(val) {
+  isOnTop = Boolean(val);
+  const btn = document.getElementById("btn-pin");
+  btn.classList.toggle("active", isOnTop);
+  btn.textContent = isOnTop ? "已置顶" : "置顶";
+}
+
+async function toggleAlwaysOnTop() {
+  if (!isDesktop) { showToast("请在桌面端使用置顶功能"); return; }
+  const res = await window.pywebview.api.toggle_always_on_top();
+  if (res && res.ok) {
+    updatePinBtn(res.on_top);
+    showToast(res.on_top ? "窗口已置顶" : "已取消置顶");
+  }
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  const mainEl = document.querySelector(".main");
+  if (mainEl) mainEl.classList.toggle("focus-locked", name === "focus");
+  if (name === "mock" && appState && appState.last_probability && appState.last_probability.histogram) {
+    drawHist(appState.last_probability.histogram);
+  }
+}
+
+// ============================================================
+// Secondary Views: Heatmap, Mock/Probability, Data/Guides
+// ============================================================
+function renderAll() {
+  const today = todayISO();
+  const rem = daysUntilExam();
+  const sessions = (appState && appState.focus_sessions) || [];
+  const todayMin = sessions.filter(s => s.date === today).reduce((a, s) => a + Number(s.duration_min || 0), 0);
+  const todayRow = trackerRows.find(r => r.date === today);
+  const csvH = todayRow && todayRow.actual_net_hours ? parseFloat(todayRow.actual_net_hours) : 0;
+  const todayH = Math.max(todayMin / 60, isNaN(csvH) ? 0 : csvH);
+
+  const dateHint = EXAM_DATE && rem !== null
+    ? `距 ${EXAM_DATE.slice(5).replace("-", "/")} 还有 ${rem} 天`
+    : "未设置考期";
+  document.getElementById("today-mini-stat").textContent = `今日已学 ${todayH.toFixed(1)}h · ${dateHint}`;
+  const hmTitle = document.getElementById("hm-title");
+  if (hmTitle) hmTitle.textContent = trackerRows.length ? `${trackerRows.length} 天备考热力图` : "备考热力图";
+  document.getElementById("hm-kpi-today").textContent = `${todayH.toFixed(1)}h`;
+  document.getElementById("hm-kpi-plan").textContent = todayRow ? `${todayRow.day_no} 计划 ${todayRow.planned_net_hours}h` : "今日未排期";
+
+  let totalH = 0, doneDays = 0, slSum = 0, slCnt = 0;
+  trackerRows.forEach(r => {
+    const h = parseFloat(r.actual_net_hours);
+    if (!isNaN(h) && h > 0) { totalH += h; doneDays++; }
+    const sl = parseFloat(r.sleep_hours);
+    if (!isNaN(sl) && sl > 0) { slSum += sl; slCnt++; }
+  });
+  document.getElementById("hm-kpi-total").textContent = `${totalH.toFixed(1)}h`;
+  document.getElementById("hm-kpi-days").textContent = trackerRows.length ? `已打卡 ${doneDays} / ${trackerRows.length} 天` : `已打卡 ${doneDays} 天`;
+  document.getElementById("hm-kpi-sleep").textContent = slCnt ? `${(slSum / slCnt).toFixed(1)}h` : "-- h";
+
+  const mocks = (appState && appState.mock_scores) || [];
+  const latest = mocks[mocks.length - 1];
+  if (latest) {
+    document.getElementById("hm-kpi-band").textContent = Number(latest.overall).toFixed(1);
+    document.getElementById("hm-kpi-band-sub").textContent = `总和 ${latest.sum_score} / ${TARGET_SUM.toFixed(1)}`;
+  } else {
+    document.getElementById("hm-kpi-band").textContent = "--";
+    document.getElementById("hm-kpi-band-sub").textContent = "尚未录入基线";
+  }
+
+  renderDailyTasks();
+  renderHeatmap();
+  renderTodaySessions();
+  renderProbPanel(appState && appState.last_probability);
+  renderMockTable();
+  renderDataPanel();
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById("hm-grid");
+  if (!trackerRows.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);padding:12px;">尚未生成排期，请先完成首次设置或设置目标考试日期。</div>`;
+    return;
+  }
+  const today = todayISO();
+  if (!selectedHmDate) selectedHmDate = trackerRows.some(r => r.date === today) ? today : trackerRows[0].date;
+
+  grid.innerHTML = trackerRows.map(r => {
+    const plan = parseFloat(r.planned_net_hours) || 0;
+    const act = parseFloat(r.actual_net_hours);
+    const ratio = (!isNaN(act) && act > 0) ? (plan > 0 ? act / plan : 1) : 0;
+    let lvl = "";
+    if (ratio >= 1.0) lvl = "hm-lvl-4";
+    else if (ratio >= 0.7) lvl = "hm-lvl-3";
+    else if (ratio >= 0.4) lvl = "hm-lvl-2";
+    else if (ratio > 0) lvl = "hm-lvl-1";
+    const isHol = (r.day_type || "").includes("假") || (r.day_type || "").includes("休");
+    const isRed = (r.day_type || "").includes("红线") || (r.notes || "").includes("模考");
+    const isExam = Boolean(EXAM_DATE && r.date === EXAM_DATE);
+    const cls = ["hm-cell", lvl, isHol ? "hol" : "", r.date === today ? "today" : "", r.date === selectedHmDate ? "selected" : ""].filter(Boolean).join(" ");
+    return `
+      <div class="${cls}" onclick="pickHmDate('${r.date}')" title="${esc(r.date + ' ' + r.day_type + ' ' + (r.notes || ''))}">
+        <div class="hm-top"><span>${r.day_no}</span><span>${(r.date || "").slice(5)}</span></div>
+        <div class="hm-val">${!isNaN(act) && act > 0 ? act.toFixed(1) + "h" : "-"}</div>
+        <div class="hm-mark">${isExam ? "考试" : isRed ? "模考" : isHol ? "假期" : ""}</div>
+      </div>`;
+  }).join("");
+  fillHmEditor(selectedHmDate);
+}
+
+function pickHmDate(d) { selectedHmDate = d; renderHeatmap(); }
+function fillHmEditor(d) {
+  const r = trackerRows.find(x => x.date === d);
+  if (!r) return;
+  document.getElementById("hm-edit-title").textContent = `${r.day_no} · ${r.date} (${r.weekday})`;
+  document.getElementById("hm-edit-meta").textContent = `${r.day_type} · 计划 ${r.planned_net_hours}h`;
+  document.getElementById("ed-hours").value = r.actual_net_hours || "";
+  document.getElementById("ed-sleep").value = r.sleep_hours || "";
+  document.getElementById("ed-lc").value = r.listening_correct_40 || "";
+  document.getElementById("ed-rc").value = r.reading_correct_40 || "";
+  document.getElementById("ed-vnew").value = r.vocab_new || "";
+  document.getElementById("ed-vrev").value = r.vocab_review || "";
+  document.getElementById("ed-spk").value = r.speaking_recordings || "";
+  document.getElementById("ed-wrt").value = r.writing_tasks_done || "";
+  document.getElementById("ed-adhd").value = r.adhd_focus_1_to_5 || "";
+  document.getElementById("ed-notes").value = r.notes || "";
+}
+
+async function saveHeatmapDay() {
+  if (!isDesktop || !selectedHmDate) return;
+  const patch = {
+    actual_net_hours: document.getElementById("ed-hours").value.trim(),
+    sleep_hours: document.getElementById("ed-sleep").value.trim(),
+    listening_correct_40: document.getElementById("ed-lc").value.trim(),
+    reading_correct_40: document.getElementById("ed-rc").value.trim(),
+    vocab_new: document.getElementById("ed-vnew").value.trim(),
+    vocab_review: document.getElementById("ed-vrev").value.trim(),
+    speaking_recordings: document.getElementById("ed-spk").value.trim(),
+    writing_tasks_done: document.getElementById("ed-wrt").value.trim(),
+    adhd_focus_1_to_5: document.getElementById("ed-adhd").value.trim(),
+    notes: document.getElementById("ed-notes").value.trim(),
+  };
+  const res = await window.pywebview.api.update_day_checkin(selectedHmDate, patch);
+  if (res && res.ok) {
+    appState = res.state;
+    trackerRows = res.tracker_rows || trackerRows;
+    renderAll();
+    showToast(`${selectedHmDate} 已保存并同步 CSV`);
+  }
+}
+
+function renderTodaySessions() {
+  const today = todayISO();
+  const list = ((appState && appState.focus_sessions) || []).filter(s => s.date === today).slice().reverse();
+  const el = document.getElementById("today-sessions-list");
+  if (!list.length) {
+    el.innerHTML = `<div style="color:var(--muted);font-size:12.5px;padding:12px 0;">今天还没有专注记录。</div>`;
+    return;
+  }
+  el.innerHTML = list.map(s => `
+    <div class="session-row">
+      <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+        <b>${SKILL_NAME[s.skill] || s.skill} ${Math.round(s.duration_min)}m</b>
+        <span style="color:var(--muted);margin-left:6px;">${esc(s.note || "")}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <span style="font-size:11px;color:var(--faint);">${(s.created_at || "").slice(11, 16)}</span>
+        ${isDesktop ? `<button class="btn ghost sm" style="height:24px;padding:0 6px;" onclick="delSession('${s.id}')">删</button>` : ""}
+      </div>
+    </div>`).join("");
+}
+
+async function delSession(id) {
+  const res = await window.pywebview.api.delete_focus_session(id);
+  if (res && res.ok) {
+    appState = res.state;
+    trackerRows = res.tracker_rows || trackerRows;
+    renderAll();
+    showToast("已删除该条记录");
+  }
+}
+
+function syncProbLabels() {
+  document.getElementById("pm-v-nom").textContent = parseFloat(document.getElementById("pm-nom").value).toFixed(1) + " h";
+  document.getElementById("pm-v-sleep").textContent = parseFloat(document.getElementById("pm-sleep").value).toFixed(2) + " h";
+  document.getElementById("pm-v-holdays").textContent = parseInt(document.getElementById("pm-holdays").value, 10) + " 天";
+  document.getElementById("pm-v-holh").textContent = parseFloat(document.getElementById("pm-holh").value).toFixed(1) + " h";
+}
+
+function previewMock() {
+  const lb = rawToL(document.getElementById("mk-lc").value);
+  const rb = rawToR(document.getElementById("mk-rc").value, EXAM_TYPE);
+  const wb = roundHalf(parseFloat(document.getElementById("mk-wb").value) || 5.0);
+  const sb = roundHalf(parseFloat(document.getElementById("mk-sb").value) || 5.0);
+  const sum = lb + rb + wb + sb;
+  const tag = EXAM_TYPE === "general" ? "G类" : "A类";
+  document.getElementById("mk-preview").textContent = `${tag}换算：L ${lb} / R ${rb} / W ${wb} / S ${sb} → 总和 ${sum.toFixed(1)} · 总分 ${roundHalf(sum / 4).toFixed(1)}`;
+}
+
+async function submitMock() {
+  if (!isDesktop) { showToast("请在桌面端保存模考"); return; }
+  const res = await window.pywebview.api.record_mock_score({
+    date: document.getElementById("mk-date").value || todayISO(),
+    label: document.getElementById("mk-label").value.trim() || "全真模考",
+    listening_correct: parseInt(document.getElementById("mk-lc").value, 10),
+    reading_correct: parseInt(document.getElementById("mk-rc").value, 10),
+    writing_band: parseFloat(document.getElementById("mk-wb").value),
+    speaking_band: parseFloat(document.getElementById("mk-sb").value),
+    notes: document.getElementById("mk-notes").value.trim(),
+  });
+  if (res && res.ok) {
+    appState = res.state;
+    trackerRows = res.tracker_rows || trackerRows;
+    document.getElementById("mk-label").value = "";
+    document.getElementById("mk-notes").value = "";
+    renderAll();
+    showToast(`已保存模考（总分 ${res.mock.overall}），正在重算胜率...`);
+    await runProbabilityModel();
+  }
+}
+
+async function delMock(id) {
+  const res = await window.pywebview.api.delete_mock_score(id);
+  if (res && res.ok) { appState = res.state; renderAll(); showToast("已删除模考记录"); }
+}
+
+function renderMockTable() {
+  const mocks = (appState && appState.mock_scores) || [];
+  if (!mocks.length) {
+    document.getElementById("mock-tbody").innerHTML = `<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:14px;">暂无成绩记录，请先在上方录入或通过向导设置初始基线</td></tr>`;
+    return;
+  }
+  document.getElementById("mock-tbody").innerHTML = mocks.slice().reverse().map(m => `
+    <tr>
+      <td>${m.date}</td>
+      <td>${esc(m.label)}</td>
+      <td class="mono">${m.listening_band}/${m.reading_band}/${m.writing_band}/${m.speaking_band}</td>
+      <td><b>${m.sum_score}</b></td>
+      <td><b>${Number(m.overall).toFixed(1)}</b></td>
+      <td>${m.is_baseline ? "" : `<button class="btn ghost sm" style="height:24px;padding:0 6px;" onclick="delMock('${m.id}')">删</button>`}</td>
+    </tr>`).join("");
+}
+
+async function runProbabilityModel() {
+  if (!isDesktop) { showToast("请在桌面端调用 probability_model.py"); return; }
+  const btn = document.getElementById("btn-recalc");
+  btn.disabled = true; btn.textContent = "计算中...";
+  const res = await window.pywebview.api.recompute_probability({
+    target_overall: TARGET_OVERALL,
+    min_band: MIN_BAND,
+    nominal_daily_h: parseFloat(document.getElementById("pm-nom").value),
+    holiday_days: parseInt(document.getElementById("pm-holdays").value, 10) || 0,
+    holiday_daily_h: parseFloat(document.getElementById("pm-holh").value) || 0,
+    sleep_hours: parseFloat(document.getElementById("pm-sleep").value),
+    remaining_days: parseInt(document.getElementById("pm-days").value, 10) || 60,
+    strategy: document.getElementById("pm-path").value,
+    body_doubling: document.getElementById("pm-bd").value,
+    other_crowding: parseFloat(document.getElementById("pm-crowd").value) || 0.08,
+    two_exams: document.getElementById("pm-two").checked,
+    extra_time_bonus: document.getElementById("pm-adhd").checked,
+  });
+  btn.disabled = false; btn.textContent = "重算达标概率";
+  if (res && res.ok) {
+    appState.last_probability = res;
+    renderProbPanel(res);
+    showToast(`目标 ${TARGET_OVERALL.toFixed(1)} 达标概率：${(res.p_pass_cum * 100).toFixed(1)}%`);
+  } else {
+    showToast("计算失败：" + (res ? res.error : ""));
+  }
+}
+
+function renderProbPanel(prob) {
+  if (!prob) {
+    document.getElementById("top-prob-text").textContent = `目标 ${TARGET_OVERALL.toFixed(1)}`;
+    document.getElementById("pm-src-lbl").textContent = "基于工时与历史打卡的统计估算，仅供参考";
+    return;
+  }
+  const tgtO = Number(prob.target_overall != null ? prob.target_overall : TARGET_OVERALL);
+  const tgtS = Number(prob.target_sum != null ? prob.target_sum : TARGET_SUM);
+  const minB = Number(prob.min_band != null ? prob.min_band : MIN_BAND);
+  const calPct = (prob.calibrated_p_pass_cum != null ? prob.calibrated_p_pass_cum : prob.p_pass_cum || 0) * 100;
+  const planPct = (prob.planned_p_pass_cum != null ? prob.planned_p_pass_cum : prob.p_pass_cum || 0) * 100;
+  const cal = prob.calibration || {};
+  if (cal.has_real_data) {
+    document.getElementById("top-prob-text").textContent = `${tgtO.toFixed(1)} 真实 ${calPct.toFixed(1)}% · 计划 ${planPct.toFixed(1)}%`;
+  } else {
+    document.getElementById("top-prob-text").textContent = `${tgtO.toFixed(1)} 估算 ${planPct.toFixed(1)}%`;
+  }
+  document.getElementById("pm-src-lbl").textContent = (cal.has_real_data
+    ? `近${cal.n_hours_days}天打卡校准（均${cal.calibrated_nom_h}h/睡${cal.calibrated_sleep_h}h）· `
+    : "") + "基于工时与历史打卡的统计估算，仅供参考";
+  const conv = prob.raw_nominal_mean > 0 ? Math.round(prob.net_h_mean / prob.raw_nominal_mean * 100) : 0;
+  const floorLabel = minB > 0 ? `且单科≥${minB.toFixed(1)}` : "";
+  const floorFailPct = ((prob.p_floor_fail || 0) * 100).toFixed(1);
+
+  document.getElementById("pm-metrics").innerHTML = `
+    <div class="kpi"><div class="k-lbl">达标 ≥${tgtO.toFixed(1)}${floorLabel}</div><div class="k-val" style="font-size:20px;">${calPct.toFixed(1)}%</div><div class="k-sub">理论计划 ${planPct.toFixed(1)}%${minB > 0 ? ` · 卡小分 ${floorFailPct}%` : ""}</div></div>
+    <div class="kpi"><div class="k-lbl">中位总分</div><div class="k-val" style="font-size:20px;">${Number(prob.overall_p50 || tgtO).toFixed(1)}</div><div class="k-sub">${prob.sum_p10}/${prob.sum_p50}/${prob.sum_p90}</div></div>
+    <div class="kpi"><div class="k-lbl">净有效工时</div><div class="k-val" style="font-size:20px;">${prob.net_h_mean}h</div><div class="k-sub">转化 ${conv}%</div></div>
+    <div class="kpi"><div class="k-lbl">≥${(tgtO - 0.5).toFixed(1)} 概率</div><div class="k-val" style="font-size:20px;">${((prob.p_minus_half || 0) * 100).toFixed(0)}%</div><div class="k-sub">冲${(tgtO + 0.5).toFixed(1)}: ${((prob.p_plus_half || 0) * 100).toFixed(1)}%</div></div>
+  `;
+
+  const b = prob.baseline || { L: 5.5, R: 5.5, W: 5.0, S: 5.0 };
+  const t = prob.targets || { L: tgtO, R: tgtO, W: tgtO, S: tgtO };
+  const sm = prob.skill_means || b;
+  const toP = v => Math.max(0, Math.min(100, ((v - 3.5) / 5.0) * 100));
+  document.getElementById("pm-skill-bars").innerHTML = [["L","听力"],["R","阅读"],["W","写作"],["S","口语"]].map(([k, n]) => `
+    <div class="bar-row">
+      <span><b>${n}</b> <span style="color:var(--muted);">${b[k]}→${t[k]}</span></span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${toP(sm[k])}%;"></div>
+        <div class="bar-base" style="width:${toP(b[k])}%;"></div>
+        <div class="bar-tgt" style="left:${toP(t[k])}%;"></div>
+      </div>
+      <span style="text-align:right;font-variant-numeric:tabular-nums;">均值 <b>${Number(sm[k]).toFixed(2)}</b></span>
+    </div>`).join("");
+
+  if (prob.histogram) drawHist(prob.histogram, tgtS, tgtO);
+}
+
+function drawHist(bins, targetSumArg, targetOverallArg) {
+  const c = document.getElementById("pm-canvas");
+  if (!c || !bins || !bins.length) return;
+  const tgtS = Number(targetSumArg != null ? targetSumArg : TARGET_SUM);
+  const tgtO = Number(targetOverallArg != null ? targetOverallArg : TARGET_OVERALL);
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const dark = currentTheme === "dark";
+  const fg = dark ? "#F5F5F7" : "#111111";
+  const muted = dark ? "#71717A" : "#A1A1AA";
+  const grid = dark ? "#27272A" : "#ECECEF";
+
+  const maxC = Math.max(...bins.map(b => b.count), 1);
+  const padL = 32, padR = 16, padT = 22, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const bw = pw / bins.length;
+
+  ctx.strokeStyle = grid;
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + ph * g / 3;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+  }
+  bins.forEach((b, i) => {
+    const h = (b.count / maxC) * ph;
+    const x = padL + i * bw + 3;
+    const y = padT + ph - h;
+    ctx.fillStyle = b.score >= tgtS ? fg : muted;
+    ctx.fillRect(x, y, Math.max(4, bw - 6), h);
+    if (Math.abs(b.score - Math.round(b.score)) < 0.01) {
+      ctx.fillStyle = muted;
+      ctx.font = "11px -apple-system, Microsoft YaHei";
+      ctx.textAlign = "center";
+      ctx.fillText(b.score.toFixed(0), x + (bw - 6) / 2, H - 10);
+    }
+  });
+  const iT = bins.findIndex(b => b.score >= tgtS);
+  if (iT >= 0) {
+    const xT = padL + iT * bw;
+    ctx.strokeStyle = "#DC2626";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xT, padT - 4); ctx.lineTo(xT, padT + ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#DC2626";
+    ctx.font = "bold 11px -apple-system, Microsoft YaHei";
+    ctx.textAlign = "left";
+    ctx.fillText(`${tgtS.toFixed(1)} (${tgtO.toFixed(1)}线)`, Math.min(xT + 5, W - 96), padT + 9);
+  }
+}
+
+function renderDataPanel() {
+  const pl = document.getElementById("paths-list");
+  const bl = document.getElementById("backups-list");
+  if (!appInfo) {
+    pl.innerHTML = `<div style="color:var(--muted);font-size:12.5px;">桌面端启动后显示本地文件路径</div>`;
+    return;
+  }
+  const modeLabel = appInfo.data_mode === "portable"
+    ? "便携模式（同目录 .\\data\\，可随 U 盘携带）"
+    : "标准模式（%LOCALAPPDATA%\\IELTSFocusStudio\\）";
+  const rows = [
+    ["存储模式", modeLabel],
+    ["核心记忆库", appInfo.memory_path],
+    ["今日任务同步表", appInfo.daily_plan_path],
+    ["追踪总表 CSV", appInfo.tracker_path],
+    ["概率引擎", appInfo.prob_model_path],
+    ["每日备份目录", appInfo.backups_dir],
+    ["桌面快捷方式", appInfo.shortcut_path],
+  ];
+  pl.innerHTML = rows.map(([k, v]) => `
+    <div class="path-row">
+      <div style="min-width:0;"><b>${k}</b><div class="mono" style="color:var(--muted);word-break:break-all;">${esc(v)}</div></div>
+    </div>`).join("");
+  bl.innerHTML = (appInfo.backups || []).map(b =>
+    `<div class="path-row"><span class="mono">${esc(b.name)}</span><span style="color:var(--muted);">${(b.size_bytes/1024).toFixed(1)} KB</span></div>`
+  ).join("") || `<div style="color:var(--muted);font-size:12px;">暂无备份</div>`;
+}
+
+async function manualBackup() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.create_backup_now();
+  if (res && res.ok) { appInfo.backups = res.backups; renderDataPanel(); showToast("已创建手动备份"); }
+}
+async function openDataFolder() { if (isDesktop) await window.pywebview.api.open_data_folder(); }
+async function openFile(fn) {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.open_file(fn);
+  if (!res || !res.ok) showToast("打开失败");
+}
+
+// ============================================================
+// Global Shortcuts & Bootstrap
+// ============================================================
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (isMiniMode) {
+      if (!isMiniExpanded) toggleMiniCmdDrawer();
+    } else {
+      switchTab("focus");
+      document.getElementById("qp-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+  if (e.key === "Escape") {
+    if (document.getElementById("settle-modal").classList.contains("open")) closeSettleModal();
+  }
+});
+
+async function bootstrap() {
+  const sDate = todayISO();
+  document.getElementById("mk-date").value = sDate;
+  const qpDateEl = document.getElementById("qp-date-override");
+  if (qpDateEl) qpDateEl.value = sDate;
+
+  try { applyTheme(localStorage.getItem("ielts_theme") || "light"); } catch (e) { applyTheme("light"); }
+
+  if (window.pywebview && window.pywebview.api) {
+    isDesktop = true;
+    try {
+      const res = await window.pywebview.api.load_state();
+      if (res && res.ok) {
+        appState = res.state;
+        memoryMtime = res.memory_mtime || 0;
+        trackerRows = res.tracker_rows || [];
+        appInfo = res.app_info || null;
+        const s = appState.settings || {};
+        DAY_CUTOFF_HOUR = [0, 2, 4].includes(Number(s.day_cutoff_hour)) ? Number(s.day_cutoff_hour) : 4;
+        applyGoalMeta(
+          appState.exam_date || "",
+          appState.target_overall != null ? appState.target_overall : 6.5,
+          appState.exam_type || "academic",
+          appState.min_band != null ? appState.min_band : 0,
+          DAY_CUTOFF_HOUR
+        );
+        const effStudyDate = res.study_date || todayISO();
+        if (qpDateEl) qpDateEl.value = effStudyDate;
+        document.getElementById("mk-date").value = effStudyDate;
+        const rem = daysUntilExam();
+        document.getElementById("pm-days").value = rem !== null ? Math.max(1, Math.min(365, rem)) : 60;
+        if (Array.isArray(res.daily_plan)) {
+          dailyPlanTasks = res.daily_plan;
+          dailyPlanMtime = res.daily_plan_mtime || 0;
+        }
+        updatePinBtn(res.on_top);
+        applyTheme(s.theme || "light");
+        if (s.brown_noise_volume != null) {
+          noiseVolume = Number(s.brown_noise_volume);
+          document.getElementById("noise-vol").value = noiseVolume;
+          document.getElementById("noise-pct").textContent = Math.round(noiseVolume * 100) + "%";
+        }
+        if (s.nominal_daily_h != null) document.getElementById("pm-nom").value = s.nominal_daily_h;
+        if (s.holiday_days != null) document.getElementById("pm-holdays").value = s.holiday_days;
+        if (s.holiday_daily_h != null) document.getElementById("pm-holh").value = s.holiday_daily_h;
+        if (s.sleep_hours != null) document.getElementById("pm-sleep").value = s.sleep_hours;
+        if (s.strategy) document.getElementById("pm-path").value = s.strategy;
+        if (s.body_doubling) document.getElementById("pm-bd").value = s.body_doubling;
+        if (s.other_crowding != null) document.getElementById("pm-crowd").value = s.other_crowding;
+        if (s.two_exams != null) document.getElementById("pm-two").checked = Boolean(s.two_exams);
+        if (s.extra_time_bonus != null) document.getElementById("pm-adhd").checked = Boolean(s.extra_time_bonus);
+        syncProbLabels();
+
+        // First-run onboarding wizard (public edition has zero hardcoded personal baseline)
+        if (!appState.onboarded) {
+          openOnboardingModal();
+        } else {
+          // Check for unfinished timer recovery
+          const savedT = appState.active_timer;
+          if (savedT && (
+            (savedT.mode === "countdown" && savedT.remain_sec > 0 && savedT.remain_sec < savedT.total_sec)
+            || (savedT.mode === "stopwatch" && savedT.elapsed_sec >= 60)
+          )) {
+            pendingRecovery = savedT;
+            document.getElementById("recover-sub").textContent =
+              `${SKILL_NAME[savedT.skill] || savedT.skill} · ` +
+              (savedT.mode === "countdown" ? `剩余 ${fmtClock(savedT.remain_sec)}` : `已专注 ${fmtClock(savedT.elapsed_sec)}`) +
+              (savedT.task_title ? ` · ${savedT.task_title}` : "");
+            document.getElementById("recover-modal").classList.add("open");
+          }
+        }
+        startDailyPlanPolling();
+      }
+    } catch (e) {
+      document.getElementById("sync-dot").style.background = "var(--dot-err)";
+    }
+  } else {
+    isDesktop = false;
+    document.getElementById("sync-dot").style.background = "var(--dot-warn)";
+    appState = {
+      onboarded: true,
+      exam_date: "",
+      exam_type: "academic",
+      target_overall: 6.5,
+      target_sum: 25.0,
+      min_band: 0.0,
+      settings: { theme: "light", day_cutoff_hour: 4 },
+      focus_sessions: [],
+      daily_tasks: {},
+      mock_scores: [],
+      last_probability: null,
+    };
+  }
+
+  previewMock();
+  updateTimerUI();
+  qpSelectSkill("R");
+  renderAll();
+}
+
+function defaultFutureDate(days) {
+  const d = new Date(Date.now() + days * 86400000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function openOnboardingModal() {
+  document.getElementById("ob-date").value = EXAM_DATE || defaultFutureDate(60);
+  document.getElementById("ob-type").value = EXAM_TYPE || "academic";
+  document.getElementById("ob-target").value = TARGET_OVERALL.toFixed(1);
+  document.getElementById("ob-min").value = MIN_BAND > 0 ? MIN_BAND.toFixed(1) : "0";
+  document.getElementById("ob-cutoff").value = String(DAY_CUTOFF_HOUR);
+  document.getElementById("onboard-modal").classList.add("open");
+}
+
+async function submitOnboarding(skipBaseline) {
+  const cfg = {
+    exam_date: document.getElementById("ob-date").value || defaultFutureDate(60),
+    exam_type: document.getElementById("ob-type").value || "academic",
+    target_overall: parseFloat(document.getElementById("ob-target").value) || 6.5,
+    min_band: parseFloat(document.getElementById("ob-min").value) || 0,
+    nominal_daily_h: parseFloat(document.getElementById("ob-hours").value) || 4.0,
+    day_cutoff_hour: parseInt(document.getElementById("ob-cutoff").value, 10),
+    skip_baseline: Boolean(skipBaseline),
+    baseline_L: parseFloat(document.getElementById("ob-l").value) || 5.5,
+    baseline_R: parseFloat(document.getElementById("ob-r").value) || 5.5,
+    baseline_W: parseFloat(document.getElementById("ob-w").value) || 5.0,
+    baseline_S: parseFloat(document.getElementById("ob-s").value) || 5.0,
+  };
+  if (isNaN(cfg.day_cutoff_hour) || ![0, 2, 4].includes(cfg.day_cutoff_hour)) cfg.day_cutoff_hour = 4;
+
+  document.getElementById("onboard-modal").classList.remove("open");
+  if (isDesktop) {
+    const res = await window.pywebview.api.complete_onboarding(cfg);
+    if (res && res.ok) {
+      appState = res.state;
+      trackerRows = res.tracker_rows || trackerRows;
+      applyGoalMeta(appState.exam_date, appState.target_overall, appState.exam_type, appState.min_band, cfg.day_cutoff_hour);
+      const rem = daysUntilExam();
+      if (rem !== null) document.getElementById("pm-days").value = Math.max(1, Math.min(365, rem));
+      document.getElementById("pm-nom").value = cfg.nominal_daily_h;
+      syncProbLabels();
+      const qpDateEl = document.getElementById("qp-date-override");
+      if (qpDateEl && res.study_date) qpDateEl.value = res.study_date;
+      previewMock();
+      renderAll();
+      showToast(`设置完成：目标 ${appState.target_overall.toFixed(1)}（${appState.exam_type === "general" ? "G类" : "A类"}）`);
+      if (!skipBaseline) await runProbabilityModel();
+    }
+  } else {
+    applyGoalMeta(cfg.exam_date, cfg.target_overall, cfg.exam_type, cfg.min_band, cfg.day_cutoff_hour);
+    renderAll();
+  }
+}
+
+function applyGoalMeta(examDate, targetOverall, examType, minBand, cutoffHour) {
+  if (examDate !== undefined) EXAM_DATE = examDate || "";
+  if (targetOverall != null && !isNaN(Number(targetOverall))) {
+    TARGET_OVERALL = Number(targetOverall);
+    TARGET_SUM = Math.round((TARGET_OVERALL * 4 - 1.0) * 2) / 2;
+  }
+  if (examType) EXAM_TYPE = String(examType).toLowerCase().startsWith("g") ? "general" : "academic";
+  if (minBand != null && !isNaN(Number(minBand))) MIN_BAND = Number(minBand);
+  if (cutoffHour != null && [0, 2, 4].includes(Number(cutoffHour))) DAY_CUTOFF_HOUR = Number(cutoffHour);
+
+  const dEl = document.getElementById("cfg-exam-date");
+  if (dEl) dEl.value = EXAM_DATE;
+  const tEl = document.getElementById("cfg-exam-type");
+  if (tEl) tEl.value = EXAM_TYPE;
+  const bEl = document.getElementById("cfg-target-band");
+  if (bEl) bEl.value = TARGET_OVERALL.toFixed(1);
+  const mEl = document.getElementById("cfg-min-band");
+  if (mEl) mEl.value = MIN_BAND > 0 ? MIN_BAND.toFixed(1) : "0";
+  const cEl = document.getElementById("cfg-cutoff");
+  if (cEl) cEl.value = String(DAY_CUTOFF_HOUR);
+}
+
+async function saveGoalSettings() {
+  const newDate = document.getElementById("cfg-exam-date").value || "";
+  const newType = document.getElementById("cfg-exam-type").value || "academic";
+  const newBand = parseFloat(document.getElementById("cfg-target-band").value) || 6.5;
+  const newSum = Math.round((newBand * 4 - 1.0) * 2) / 2;
+  const newMin = parseFloat(document.getElementById("cfg-min-band").value) || 0;
+  const newCutoff = parseInt(document.getElementById("cfg-cutoff").value, 10);
+  const cutoff = [0, 2, 4].includes(newCutoff) ? newCutoff : 4;
+  applyGoalMeta(newDate, newBand, newType, newMin, cutoff);
+  if (appState) {
+    appState.exam_date = newDate;
+    appState.exam_type = newType;
+    appState.target_overall = newBand;
+    appState.target_sum = newSum;
+    appState.min_band = newMin;
+    appState.settings = appState.settings || {};
+    appState.settings.day_cutoff_hour = cutoff;
+  }
+  if (isDesktop) {
+    const res = await window.pywebview.api.update_settings({
+      exam_date: newDate,
+      exam_type: newType,
+      target_overall: newBand,
+      target_sum: newSum,
+      min_band: newMin,
+      day_cutoff_hour: cutoff,
+    });
+    if (res && res.tracker_rows) trackerRows = res.tracker_rows;
+  }
+  const rem = daysUntilExam();
+  if (rem !== null) document.getElementById("pm-days").value = Math.max(1, Math.min(365, rem));
+  previewMock();
+  renderAll();
+  showToast(`已保存：${newType === "general" ? "G类" : "A类"} · 目标 ${newBand.toFixed(1)}（总和≥${newSum.toFixed(1)}${newMin > 0 ? `，单科≥${newMin.toFixed(1)}` : ""}）· 换日 0${cutoff}:00`);
+}
+
+if (window.pywebview) {
+  bootstrap();
+} else {
+  let started = false;
+  window.addEventListener("pywebviewready", () => { if (!started) { started = true; bootstrap(); } });
+  setTimeout(() => { if (!started && !window.pywebview) { started = true; bootstrap(); } }, 450);
+}
+</script>
+</body>
+</html>

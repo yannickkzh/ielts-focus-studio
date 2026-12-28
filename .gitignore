@@ -1,0 +1,29 @@
+# Personal study data & runtime artifacts (never commit)
+ielts_memory.json
+ielts_memory.json.tmp
+tracker.csv
+tracker.csv.tmp
+daily_plan.json
+daily_plan.json.tmp
+backups/
+data/
+portable.mode
+app.log
+simulation_results.json
+
+# Generated charts & caches
+probability_analysis.png
+skill_gain_curves.png
+app_icon_preview.png
+__pycache__/
+*.py[cod]
+*.tmp
+
+# Packaging / OS / IDE
+dist/
+build/
+*.spec
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
