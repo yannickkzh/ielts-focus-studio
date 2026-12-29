@@ -1,4 +1,4 @@
-# One-click standalone Windows EXE build script for IELTS Focus Studio (Public Edition v2.4.0)
+# One-click standalone Windows EXE build script for IELTS Focus Studio (Public Edition v2.5.0)
 $ErrorActionPreference = 'Stop'
 $appDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $appDir
@@ -6,7 +6,7 @@ Set-Location $appDir
 python -m PyInstaller `
   --noconfirm --clean --noconsole --onefile `
   --icon "$appDir\app_icon.ico" `
-  --name "IELTS-Focus-Studio-v2.4.0" `
+  --name "IELTS-Focus-Studio-v2.5.0" `
   --add-data "$appDir\ielts_focus_studio.html;." `
   --add-data "$appDir\probability_model.py;." `
   --add-data "$appDir\plan_generator.py;." `
@@ -18,4 +18,4 @@ python -m PyInstaller `
   --hidden-import=cryptography `
   "$appDir\app_desktop.py"
 
-Write-Host "[OK] Built: $appDir\dist\IELTS-Focus-Studio-v2.4.0.exe" -ForegroundColor Green
+Write-Host "[OK] Built: $appDir\dist\IELTS-Focus-Studio-v2.5.0.exe" -ForegroundColor Green

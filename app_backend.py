@@ -2155,7 +2155,120 @@ class DesktopAPI:
         try:
             cs = self._load_cloud_module()
             cfg = cs.load_cloud_config(self.cloud_cfg_path)
-            return {"ok": True, "config": cfg, "version": cs.APP_VERSION, "has_catalog_cache": os.path.exists(self.catalog_cache_path)}
+            return {
+                "ok": True,
+                "config": cfg,
+                "version": cs.APP_VERSION,
+                "has_catalog_cache": os.path.exists(self.catalog_cache_path),
+                "ai_presets": cs.AI_PRESETS,
+                "resource_sources": cs.RESOURCE_SOURCES,
+            }
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def select_backup_folder(self) -> Dict[str, Any]:
+        try:
+            import webview
+            win = self._window or (webview.windows[0] if webview.windows else None)
+            if not win:
+                return {"ok": False, "error": "窗口未就绪"}
+            res = win.create_file_dialog(webview.FOLDER_DIALOG)
+            if not res:
+                return {"ok": False, "cancelled": True}
+            folder = res[0] if isinstance(res, (list, tuple)) else str(res)
+            folder = str(folder).strip()
+            if not folder:
+                return {"ok": False, "cancelled": True}
+            cs = self._load_cloud_module()
+            cs.save_cloud_config(self.cloud_cfg_path, {"backup": {"local_folder": folder, "provider": "folder"}})
+            return {"ok": True, "folder": folder}
+        except Exception as exc:
+            return {"ok": False, "error": f"选择文件夹失败：{exc}"}
+
+    def _build_ai_context_unlocked(self, state: Dict[str, Any], user_text: str = "", available_minutes: Optional[int] = None, date_str: Optional[str] = None) -> Dict[str, Any]:
+        rows = self._read_tracker_unlocked()
+        cutoff = self._get_cutoff_hour(state)
+        ds = _clamp_date_str(date_str, cutoff_hour=cutoff)
+        baseline = self._get_latest_baseline_and_stats(state, rows)["baseline"]
+        pg = self._load_plan_module()
+        top_err = pg.extract_top_error_tag(self.tracker_path)
+        daily_h = float((state.get("settings") or {}).get("nominal_daily_h", 4.0) or 4.0)
+        avail = int(available_minutes) if available_minutes else int(round(daily_h * 60))
+        return {
+            "study_date": ds,
+            "exam_date": str(state.get("exam_date") or ""),
+            "exam_type": str(state.get("exam_type") or "academic"),
+            "target_overall": float(state.get("target_overall", 6.5) or 6.5),
+            "min_band": float(state.get("min_band", 0.0) or 0.0),
+            "baseline": baseline,
+            "available_minutes": max(30, min(600, avail)),
+            "top_error_tag": top_err,
+            "user_text": str(user_text or "").strip(),
+        }
+
+    def ai_test_connection(self, override_cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            if isinstance(override_cfg, dict) and override_cfg:
+                cs.save_cloud_config(self.cloud_cfg_path, {"ai": override_cfg})
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            return cs.test_ai_connection(cfg.get("ai") or {})
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def build_web_ai_prompt(self, kind: str = "plan", user_text: str = "", available_minutes: Optional[int] = None) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            with self._lock:
+                state = self._read_state_unlocked()
+                ctx = self._build_ai_context_unlocked(state, user_text=user_text, available_minutes=available_minutes)
+            sys_p, usr_p = cs.build_prompt_template(kind, ctx)
+            combined = f"{sys_p}\n\n{usr_p}"
+            return {"ok": True, "prompt": combined, "system": sys_p, "user": usr_p}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def ai_coach_ask(self, kind: str = "writing", user_text: str = "") -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            with self._lock:
+                state = self._read_state_unlocked()
+                ctx = self._build_ai_context_unlocked(state, user_text=user_text)
+            sys_p, usr_p = cs.build_prompt_template(kind, ctx)
+            return cs.call_openai_compat(cfg.get("ai") or {}, sys_p, usr_p, timeout=55, temperature=0.4)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def ai_generate_plan(self, date_str: Optional[str] = None, available_minutes: Optional[int] = None, extra_note: str = "") -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            with self._lock:
+                state = self._read_state_unlocked()
+                ctx = self._build_ai_context_unlocked(state, user_text=extra_note, available_minutes=available_minutes, date_str=date_str)
+                ds = ctx["study_date"]
+            sys_p, usr_p = cs.build_prompt_template("plan", ctx)
+            resp = cs.call_openai_compat(cfg.get("ai") or {}, sys_p, usr_p, timeout=55, temperature=0.35)
+            if not resp.get("ok"):
+                return resp
+            tasks = cs.parse_ai_plan_json(resp.get("text") or "", ds)
+            with self._lock:
+                doc = self._read_daily_plan_doc_unlocked()
+                doc.setdefault("plans", {})[ds] = tasks
+                doc.setdefault("day_sources", {})[ds] = "ai_api"
+                doc["source"] = "ai_api"
+                self._write_daily_plan_doc_unlocked(doc)
+                mtime = self._get_daily_plan_mtime()
+            return {"ok": True, "date": ds, "tasks": tasks, "model": resp.get("model", ""), "mtime": mtime}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def get_catalog_topics(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            data = cs.load_effective_catalog(self.catalog_cache_path, self.bundled_catalog_path)
+            return {"ok": True, "catalog": data, "sources": cs.RESOURCE_SOURCES}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 
@@ -2186,6 +2299,9 @@ class DesktopAPI:
             bk = cfg.get("backup") or {}
             with self._lock:
                 files_map = self._collect_backup_files_unlocked()
+            prov = str(bk.get("provider") or "folder").lower()
+            if prov == "folder":
+                return cs.backup_to_local_folder(bk, files_map)
             res = cs.upload_encrypted_backup(bk, files_map)
             if res.get("ok") and res.get("gist_id") and not bk.get("gist_id"):
                 cs.save_cloud_config(self.cloud_cfg_path, {"backup": {"gist_id": res["gist_id"]}})
@@ -2197,12 +2313,17 @@ class DesktopAPI:
         try:
             cs = self._load_cloud_module()
             cfg = cs.load_cloud_config(self.cloud_cfg_path)
-            res = cs.download_encrypted_backup(cfg.get("backup") or {})
+            bk = cfg.get("backup") or {}
+            prov = str(bk.get("provider") or "folder").lower()
+            if prov == "folder":
+                res = cs.restore_from_local_folder(bk)
+            else:
+                res = cs.download_encrypted_backup(bk)
             if not res.get("ok"):
                 return res
             files = (res.get("bundle") or {}).get("files") or {}
             if not isinstance(files, dict) or not files:
-                return {"ok": False, "error": "云端备份内容为空"}
+                return {"ok": False, "error": "备份内容为空"}
             with self._lock:
                 # Snapshot local state before restoring
                 self.create_backup_now()
@@ -2221,7 +2342,7 @@ class DesktopAPI:
                         restored.append(name)
             return {"ok": True, "restored": restored, "exported_at": (res.get("bundle") or {}).get("exported_at", "")}
         except Exception as exc:
-            return {"ok": False, "error": f"恢复失败（请核对口令与配置）：{exc}"}
+            return {"ok": False, "error": f"恢复失败（请核对口令与路径/配置）：{exc}"}
 
     def maybe_sync_on_close(self) -> None:
         try:

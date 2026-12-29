@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-IELTS Focus Studio — Optional Lightweight Online Extensions (v2.4.0)
+IELTS Focus Studio — Optional Lightweight Online Extensions (v2.5.0)
 
 100% offline-first: every feature degrades silently when offline or disabled.
 Includes:
   1. Silent GitHub Releases update checker (zero blocking popups)
-  2. Encrypted Backup / Multi-device Sync (PBKDF2-SHA256 + AES-256-GCM) via WebDAV or GitHub Private Gist
+  2. Encrypted Backup / Multi-device Sync (PBKDF2-SHA256 + AES-256-GCM) via Local Cloud Sync Folder (Baidu/Quark/Aliyun/OneDrive), WebDAV, or GitHub Private Gist
   3. Optional Partner / Study-Buddy Monitor encrypted checklist push (GitHub repo or WebDAV)
-  4. Minimal Webhook notifier (Bark / ServerChan / DingTalk HMAC / Feishu / Telegram / Discord / Generic JSON)
-  5. Static `catalog.json` content pack fetcher with local offline cache
+  4. Minimal Webhook notifier (DingTalk HMAC / Feishu / ServerChan / Bark / Telegram / Discord / Generic JSON)
+  5. Static `catalog.json` content pack fetcher with local offline cache + legal resource search links
+  6. OpenAI-compatible AI Coach presets (DeepSeek / Doubao Ark / Kimi / Qwen / Custom) + zero-config web prompts
 """
 
 from __future__ import annotations
@@ -26,10 +27,92 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-APP_VERSION = "2.4.0"
+APP_VERSION = "2.5.0"
 GITHUB_REPO = "yannickkzh/ielts-focus-studio"
 RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 DEFAULT_CATALOG_URL = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/catalog.json"
+
+AI_PRESETS: Dict[str, Dict[str, Any]] = {
+    "deepseek": {
+        "id": "deepseek",
+        "name": "DeepSeek",
+        "base_url": "https://api.deepseek.com/v1",
+        "default_model": "deepseek-chat",
+        "model_placeholder": "deepseek-chat",
+        "key_url": "https://platform.deepseek.com/api_keys",
+        "web_url": "https://chat.deepseek.com/",
+        "guide": [
+            "点击右侧「获取 Key」登录 DeepSeek 开放平台",
+            "在 API keys 页面点「创建 API key」并复制",
+            "粘贴到下方 API Key 框，点「测试并保存」即可（充 10 元可用很久）",
+        ],
+    },
+    "doubao": {
+        "id": "doubao",
+        "name": "豆包（火山方舟）",
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+        "default_model": "",
+        "model_placeholder": "填模型 ID（如 doubao-seed-1-6-...）或接入点 ep-...",
+        "key_url": "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
+        "web_url": "https://www.doubao.com/chat/",
+        "guide": [
+            "点击右侧「获取 Key」登录火山方舟控制台（个人可免费开通试用额度）",
+            "在「API Key 管理」新建并复制 API Key，粘贴到下方框里",
+            "再点左侧「在线推理 → 创建推理接入点」（或「模型广场」查看模型 ID），把 ep-... 或完整模型 ID 填进「模型 ID」框，点「测试并保存」",
+        ],
+    },
+    "kimi": {
+        "id": "kimi",
+        "name": "Kimi（月之暗面）",
+        "base_url": "https://api.moonshot.cn/v1",
+        "default_model": "moonshot-v1-8k",
+        "model_placeholder": "moonshot-v1-8k",
+        "key_url": "https://platform.moonshot.cn/console/api-keys",
+        "web_url": "https://kimi.moonshot.cn/",
+        "guide": [
+            "点击右侧「获取 Key」登录 Moonshot 开放平台",
+            "在 API Key 管理里新建并复制 Key",
+            "粘贴后点「测试并保存」，默认使用 moonshot-v1-8k",
+        ],
+    },
+    "qwen": {
+        "id": "qwen",
+        "name": "通义千问（百炼）",
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "default_model": "qwen-plus",
+        "model_placeholder": "qwen-plus",
+        "key_url": "https://bailian.console.aliyun.com/",
+        "web_url": "https://tongyi.aliyun.com/qianwen/",
+        "guide": [
+            "点击右侧「获取 Key」打开阿里云百炼控制台",
+            "右上角头像或左侧「API-KEY」新建并复制 Key",
+            "粘贴后点「测试并保存」，默认使用 qwen-plus",
+        ],
+    },
+    "custom": {
+        "id": "custom",
+        "name": "自定义兼容接口",
+        "base_url": "",
+        "default_model": "",
+        "model_placeholder": "模型名称（如 gpt-4o-mini / glm-4-flash）",
+        "key_url": "",
+        "web_url": "https://www.doubao.com/chat/",
+        "guide": [
+            "适用于任何兼容 OpenAI `/v1/chat/completions` 的平台（如硅基流动、智谱、中转站、本地 Ollama）",
+            "填入接口地址 Base URL、API Key 与模型名称",
+            "点击「测试并保存」确认连通",
+        ],
+    },
+}
+
+RESOURCE_SOURCES: List[Dict[str, str]] = [
+    {"id": "bilibili", "name": "B站精听/解析", "url": "https://search.bilibili.com/all?keyword=雅思+{q}"},
+    {"id": "zhihu", "name": "知乎解析", "url": "https://www.zhihu.com/search?type=content&q=雅思+{q}"},
+    {"id": "xhs", "name": "小红书笔记", "url": "https://www.xiaohongshu.com/search_result?keyword=雅思+{q}"},
+    {"id": "liz", "name": "IELTS Liz", "url": "https://www.google.com/search?q=site:ieltsliz.com+{q}"},
+    {"id": "simon", "name": "IELTS Simon", "url": "https://www.google.com/search?q=site:ielts-simon.com+{q}"},
+    {"id": "official", "name": "雅思官方样例", "url": "https://ielts.org/take-a-test/preparation-resources/sample-test-questions"},
+]
 
 PBKDF2_ITERS = 200_000
 PHONE_RE = re.compile(r"(?<!\d)(?:0\d{2,3}[-\s]?\d{7,8}|1[3-9]\d{9})(?!\d)")
@@ -41,9 +124,17 @@ SUBJECT_NAME = {"L": "听力", "R": "阅读", "W": "写作", "S": "口语", "V":
 def default_cloud_config() -> Dict[str, Any]:
     return {
         "check_updates": True,
+        "ai": {
+            "enabled": False,
+            "provider": "deepseek",   # deepseek | doubao | kimi | qwen | custom
+            "base_url": "https://api.deepseek.com/v1",
+            "model": "deepseek-chat",
+            "api_key": "",
+        },
         "backup": {
             "enabled": False,
-            "provider": "webdav",   # "webdav" | "gist"
+            "provider": "folder",     # "folder" | "webdav" | "gist"
+            "local_folder": "",
             "passcode": "",
             "sync_on_close": False,
             "webdav_url": "",
@@ -54,7 +145,7 @@ def default_cloud_config() -> Dict[str, Any]:
         },
         "monitor": {
             "enabled": False,
-            "provider": "github",   # "github" | "webdav"
+            "provider": "github",     # "github" | "webdav"
             "auto_push": True,
             "passcode": "",
             "github_repo": "",
@@ -66,8 +157,9 @@ def default_cloud_config() -> Dict[str, Any]:
         },
         "webhook": {
             "enabled": False,
+            "platform": "dingtalk",   # dingtalk | feishu | serverchan | bark | telegram | discord | custom
             "url": "",
-            "secret": "",           # optional DingTalk SEC... or bearer token
+            "secret": "",             # optional DingTalk SEC... or bearer token / TG chat_id
             "notify_session_done": True,
             "notify_must_clear": True,
             "notify_session_start": False,
@@ -565,3 +657,283 @@ def fetch_catalog(url: str, cache_path: str, timeout: int = 6) -> Dict[str, Any]
         }
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
+
+
+# ------------------------------------------------------------------
+# 6. Local Cloud Sync Folder Backup (Baidu / Quark / Aliyun / OneDrive)
+# ------------------------------------------------------------------
+def backup_to_local_folder(backup_cfg: Dict[str, Any], files_map: Dict[str, str]) -> Dict[str, Any]:
+    folder = str(backup_cfg.get("local_folder") or "").strip()
+    passcode = str(backup_cfg.get("passcode") or "").strip()
+    if not folder:
+        return {"ok": False, "error": "请先选择网盘同步文件夹（如百度网盘/夸克/阿里云盘同步目录）"}
+    if not os.path.isdir(folder):
+        return {"ok": False, "error": f"文件夹不存在或无访问权限：{folder}"}
+    bundle = {
+        "app": "ielts-focus-studio",
+        "version": APP_VERSION,
+        "exported_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "files": files_map,
+    }
+    env = encrypt_json_envelope(bundle, passcode)
+    raw_bytes = json.dumps(env, ensure_ascii=False, indent=2).encode("utf-8")
+    today_tag = dt.date.today().isoformat()
+    latest_path = os.path.join(folder, "ielts_focus_backup_latest.enc.json")
+    dated_path = os.path.join(folder, f"ielts_focus_backup_{today_tag}.enc.json")
+    for p in (latest_path, dated_path):
+        tmp = p + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(raw_bytes)
+        os.replace(tmp, p)
+    return {
+        "ok": True,
+        "provider": "folder",
+        "path": latest_path,
+        "dated_path": dated_path,
+        "bytes": len(raw_bytes),
+    }
+
+
+def restore_from_local_folder(backup_cfg: Dict[str, Any]) -> Dict[str, Any]:
+    folder = str(backup_cfg.get("local_folder") or "").strip()
+    passcode = str(backup_cfg.get("passcode") or "").strip()
+    if not folder or not os.path.isdir(folder):
+        return {"ok": False, "error": "请先选择有效的网盘同步文件夹"}
+    if not passcode:
+        return {"ok": False, "error": "请填写解密口令"}
+
+    latest_path = os.path.join(folder, "ielts_focus_backup_latest.enc.json")
+    target = latest_path if os.path.exists(latest_path) else ""
+    if not target:
+        cands = sorted(
+            [
+                os.path.join(folder, fn)
+                for fn in os.listdir(folder)
+                if fn.startswith("ielts_focus_backup_") and fn.endswith(".enc.json")
+            ],
+            reverse=True,
+        )
+        if cands:
+            target = cands[0]
+    if not target:
+        return {"ok": False, "error": "该文件夹内未找到 ielts_focus_backup_*.enc.json 备份文件"}
+
+    with open(target, "r", encoding="utf-8") as f:
+        env = json.load(f)
+    bundle = decrypt_json_envelope(env, passcode)
+    return {"ok": True, "bundle": bundle, "source_file": os.path.basename(target)}
+
+
+# ------------------------------------------------------------------
+# 7. OpenAI-Compatible AI Coach (DeepSeek / Doubao / Kimi / Qwen)
+# ------------------------------------------------------------------
+def _resolve_ai_endpoint(ai_cfg: Dict[str, Any]) -> Tuple[str, str, str]:
+    prov = str(ai_cfg.get("provider") or "deepseek").strip().lower()
+    preset = AI_PRESETS.get(prov) or AI_PRESETS["custom"]
+    base_url = str(ai_cfg.get("base_url") or preset.get("base_url") or "").strip().rstrip("/")
+    model = str(ai_cfg.get("model") or preset.get("default_model") or "").strip()
+    api_key = str(ai_cfg.get("api_key") or "").strip()
+    return base_url, model, api_key
+
+
+def _human_http_error(code: int, detail: str, provider: str) -> str:
+    if code == 401:
+        return "API Key 无效或已过期，请核对是否完整复制（不要带多余空格）"
+    if code == 402:
+        return "账户余额或免费额度不足，请到平台控制台查看余额"
+    if code == 404:
+        if provider == "doubao":
+            return "未找到该模型/接入点：请核对「模型 ID」是否填对了火山方舟的模型 ID 或 ep-... 推理接入点"
+        return f"接口地址或模型名称不存在（404）：{detail[:120]}"
+    if code == 429:
+        return "请求过于频繁或触发限流，请稍后再试"
+    return f"接口返回异常（HTTP {code}）：{detail[:160]}"
+
+
+def call_openai_compat(
+    ai_cfg: Dict[str, Any],
+    system_prompt: str,
+    user_prompt: str,
+    timeout: int = 40,
+    temperature: float = 0.4,
+) -> Dict[str, Any]:
+    prov = str(ai_cfg.get("provider") or "deepseek").strip().lower()
+    base_url, model, api_key = _resolve_ai_endpoint(ai_cfg)
+    if not base_url:
+        return {"ok": False, "error": "请先填写接口地址（Base URL）"}
+    if not api_key:
+        return {"ok": False, "error": "请先填写 API Key（或使用上方「免配置·复制去网页版」）"}
+    if not model:
+        hint = "（豆包请填模型 ID 或 ep-... 推理接入点）" if prov == "doubao" else ""
+        return {"ok": False, "error": f"请先填写模型名称{hint}"}
+
+    endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
+    body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "temperature": temperature,
+    }, ensure_ascii=False).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "Authorization": f"Bearer {api_key}",
+    }
+    try:
+        _, raw = _http_req(endpoint, method="POST", data=body, headers=headers, timeout=timeout)
+        resp = json.loads(raw.decode("utf-8"))
+        choices = resp.get("choices") or []
+        content = ""
+        if choices and isinstance(choices[0], dict):
+            msg = choices[0].get("message") or {}
+            content = str(msg.get("content") or "").strip()
+        if not content:
+            return {"ok": False, "error": "AI 返回内容为空，请重试"}
+        return {"ok": True, "text": content, "model": str(resp.get("model") or model)}
+    except urllib.error.HTTPError as he:
+        detail = ""
+        try:
+            detail = he.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        return {"ok": False, "error": _human_http_error(int(he.code), detail, prov)}
+    except Exception as exc:
+        return {"ok": False, "error": f"连接失败（请检查网络/代理或接口地址）：{exc}"}
+
+
+def test_ai_connection(ai_cfg: Dict[str, Any]) -> Dict[str, Any]:
+    res = call_openai_compat(
+        ai_cfg,
+        system_prompt="You are a concise health-check assistant.",
+        user_prompt="请只回复：连接成功",
+        timeout=15,
+        temperature=0.0,
+    )
+    if res.get("ok"):
+        return {"ok": True, "model": res.get("model", ""), "reply": res.get("text", "")[:40]}
+    return res
+
+
+def build_prompt_template(kind: str, ctx: Dict[str, Any]) -> Tuple[str, str]:
+    """Return (system_prompt, user_prompt) suitable for both API calls and one-click Web paste."""
+    kind = str(kind or "plan").lower()
+    target = ctx.get("target_overall", 6.5)
+    min_band = ctx.get("min_band", 0)
+    exam_type = "培训类(G类)" if ctx.get("exam_type") == "general" else "学术类(A类)"
+    baseline = ctx.get("baseline") or {}
+    base_str = f"听{baseline.get('L', 5.5)} / 读{baseline.get('R', 5.5)} / 写{baseline.get('W', 5.0)} / 口{baseline.get('S', 5.0)}"
+    exam_date = ctx.get("exam_date") or "未设置"
+    study_date = ctx.get("study_date") or dt.date.today().isoformat()
+    avail_min = int(ctx.get("available_minutes") or 180)
+    top_err = str(ctx.get("top_error_tag") or "").strip() or "暂无"
+    user_text = str(ctx.get("user_text") or "").strip()
+    min_note = f"（单科不低于 {min_band}）" if float(min_band or 0) > 0 else ""
+
+    if kind == "plan":
+        sys_p = (
+            "你是温和但严格、擅长带 ADHD 考生备考雅思的 1 对 1 私人教练。"
+            "任务必须具体、可执行、低启动阻力，分为保底(must)和冲刺(boost)两档。"
+            "当用户要求 JSON 时，只输出纯 JSON 数组，不要多余解释。"
+        )
+        usr_p = (
+            f"请帮我规划 {study_date} 这一天的雅思作战清单：\n"
+            f"- 考试类型：{exam_type}，目标总分：{target}{min_note}，考试日期：{exam_date}\n"
+            f"- 当前基线：{base_str}\n"
+            f"- 今日可用净时长：约 {avail_min} 分钟\n"
+            f"- 近期头号错因：{top_err}\n"
+            + (f"- 补充要求：{user_text}\n" if user_text else "")
+            + "\n请输出 4~6 条任务，严格使用 JSON 数组格式，每条包含字段：\n"
+            '[{"slot":"上午|下午|晚间","priority":"must|boost","subject":"L|R|W|S|V|T",'
+            '"title":"具体动作（≤28字）","criteria":"完成验收标准（≤26字）","minutes":30}]'
+        )
+        return sys_p, usr_p
+
+    if kind == "writing":
+        sys_p = (
+            "你是严格务实的雅思写作考官（零吹捧），专注帮考生稳步提分。"
+            "按官方四维(TR/CC/LR/GRA)打分，逐句揪出真实语法/搭配硬伤，"
+            "然后给出「最小改动、考场可复现」的高一档改写版本，用清晰中文输出。"
+        )
+        usr_p = (
+            f"我的目标是雅思 {exam_type} 总分 {target}{min_note}（当前写作基线约 {baseline.get('W', 5.0)}）。\n"
+            f"请批改下面这段作文/句子：\n\n{user_text or '（请把你的雅思作文粘贴到这里）'}"
+        )
+        return sys_p, usr_p
+
+    if kind == "speaking":
+        sys_p = (
+            "你是雅思口语考官与流利度教练，擅长给考生写「自然好背、绝不假大空」的口语素材卡。"
+            "每条示例句保持英文在上、中文对照在下，避免生僻大词，重点给容易直接套用的短语和 Part 3 追问。"
+        )
+        usr_p = (
+            f"我的目标是雅思总分 {target}{min_note}（当前口语基线约 {baseline.get('S', 5.0)}）。\n"
+            f"请围绕下面这个口语话题，生成 1 分钟~2 分钟好背的回答骨架 + 5 个高频连接短语 + 3 个常见 Part 3 追问：\n\n"
+            f"{user_text or '（请输入一个口语话题，如：一个你喜欢的安静场所）'}"
+        )
+        return sys_p, usr_p
+
+    return (
+        "你是专注雅思备考的实用教练，回答简洁直接、分点清晰。",
+        user_text or f"我目前基线 {base_str}，目标 {target}{min_note}，请给我 3 条最立刻见效的提分建议。",
+    )
+
+
+def parse_ai_plan_json(text: str, date_str: str) -> List[Dict[str, Any]]:
+    raw = str(text or "").strip()
+    if not raw:
+        return []
+    m = re.search(r"\[[\s\S]*\]", raw)
+    if not m:
+        raise ValueError("AI 未返回可识别的任务 JSON 数组，请重试或换个模型")
+    data = json.loads(m.group(0))
+    if not isinstance(data, list) or not data:
+        raise ValueError("AI 返回的任务列表为空")
+
+    tasks: List[Dict[str, Any]] = []
+    valid_slots = {"上午", "下午", "晚间"}
+    valid_subj = {"L", "R", "W", "S", "V", "T"}
+    for idx, item in enumerate(data[:10]):
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        if not title:
+            continue
+        slot = str(item.get("slot") or "上午").strip()
+        if slot not in valid_slots:
+            slot = ("上午", "下午", "晚间")[min(2, idx // 2)]
+        prio = "boost" if str(item.get("priority") or "must").strip().lower() == "boost" else "must"
+        subj = str(item.get("subject") or "L").strip().upper()
+        if subj not in valid_subj:
+            subj = "T"
+        try:
+            mins = max(5, min(180, int(round(float(item.get("minutes") or 30)))))
+        except Exception:
+            mins = 30
+        tasks.append({
+            "id": f"ai-{date_str.replace('-', '')}-{idx + 1}",
+            "slot": slot,
+            "priority": prio,
+            "subject": subj,
+            "title": title[:60],
+            "criteria": str(item.get("criteria") or "完成并记录用时与错因").strip()[:60],
+            "minutes": mins,
+            "done": False,
+        })
+    if not tasks:
+        raise ValueError("未能解析出有效任务条目")
+    return tasks
+
+
+def load_effective_catalog(cache_path: str, bundled_path: str) -> Dict[str, Any]:
+    for p in (cache_path, bundled_path):
+        if p and os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    data["_source"] = "cache" if p == cache_path else "bundled"
+                    return data
+            except Exception:
+                continue
+    return {"version": "内置", "cambridge_max_book": 20, "_source": "empty"}

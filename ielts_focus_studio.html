@@ -251,7 +251,7 @@
   .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
   .btn.ghost:hover { background: var(--hover); color: var(--text); }
 
-  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
     width: 100%;
     height: 36px;
     padding: 0 11px;
@@ -1029,6 +1029,97 @@
     font-family: inherit;
   }
   .toast-undo:hover { opacity: 0.8; }
+  /* ================= SIMPLE CHINA-FRIENDLY ONLINE CARDS (v2.5.0) ================= */
+  .cl-stack { display: grid; gap: 10px; margin-top: 14px; }
+  .cl-acc {
+    background: var(--card-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .cl-acc > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    user-select: none;
+  }
+  .cl-acc > summary::-webkit-details-marker { display: none; }
+  .cl-acc > summary:hover { background: var(--hover); }
+  .cl-sum-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+  .cl-dot.on { background: var(--dot-ok); }
+  .cl-sum-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .cl-sum-desc { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl-sum-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 11.5px; color: var(--muted); }
+  .cl-body {
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 12px;
+  }
+  .cl-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cl-pill {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .cl-pill:hover { background: var(--hover); color: var(--text); }
+  .cl-pill.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .cl-guide {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .cl-guide b { color: var(--text); }
+  .cl-guide ol { margin: 4px 0 0 18px; padding: 0; }
+  .cl-output {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .cl-topic-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; padding-top: 4px; }
+  .cl-topic {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .cl-topic:hover { border-color: var(--border-strong); background: var(--hover); }
+  .cl-link-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    text-decoration: underline;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+  }
 </style>
 </head>
 <body>
@@ -1458,112 +1549,308 @@
         </div>
       </div>
 
-      <!-- Optional Offline-First Online Extensions (collapsed by default) -->
+      <!-- Simple China-Friendly Online Extensions (v2.5.0, offline-first) -->
       <div class="card" style="margin-top:14px;">
-        <details id="cloud-details">
-          <summary style="cursor:pointer;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;list-style:none;">
-            <span>可选联网扩展（默认离线 · 断网静默降级）</span>
-            <span style="font-size:11.5px;font-weight:500;color:var(--muted);" id="cloud-ver-tag">v2.4.0 · 点击展开</span>
-          </summary>
-          <div style="margin-top:14px;display:grid;gap:14px;">
-            <!-- 1. Update check & 5. Content pack catalog -->
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border);">
-              <label class="toggle-line"><span>启动时静默检查新版本</span><input type="checkbox" id="cl-upd-en" checked /></label>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <span style="font-size:11.5px;color:var(--muted);" id="cl-cat-lbl">题库包：内置离线</span>
-                <button class="btn sm" onclick="checkUpdateNow()">检查更新</button>
-                <button class="btn sm" onclick="updateCatalogNow()">检查题库更新</button>
-              </div>
-            </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">联网小工具（全可选 · 断网也能用）</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">点开你需要的那一张即可，不用全填；默认全部数据只保存在你电脑里。</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:11.5px;color:var(--muted);" id="cloud-ver-tag">v2.5.0</span>
+            <button class="btn sm" onclick="checkUpdateNow()">检查更新</button>
+          </div>
+        </div>
 
-            <!-- 2. Encrypted Backup (WebDAV / GitHub Gist) -->
-            <div style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <b style="font-size:13px;">加密备份 / 多端同步（AES-256-GCM）</b>
-                <div style="display:flex;gap:12px;align-items:center;">
-                  <label class="toggle-line"><span>关闭时同步</span><input type="checkbox" id="cl-bk-close" /></label>
-                  <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-bk-en" /></label>
+        <div class="cl-stack">
+          <!-- CARD 1: AI Coach (DeepSeek / Doubao / Kimi / Qwen + Zero-Config Web Paste) -->
+          <details class="cl-acc" id="acc-ai">
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot" id="dot-ai"></span>
+                <div>
+                  <div class="cl-sum-title">AI 助教 · DeepSeek / 豆包 / Kimi / 通义千问</div>
+                  <div class="cl-sum-desc">免配置一键发网页版白嫖，或填 Key 在软件内排课、批改作文、写口语卡</div>
                 </div>
               </div>
-              <div class="form-3" style="margin-bottom:8px;">
-                <div><label class="fld">方式</label>
-                  <select id="cl-bk-prov" onchange="toggleCloudProviders()">
-                    <option value="webdav">WebDAV（坚果云等）</option>
-                    <option value="gist">GitHub 私有 Gist</option>
-                  </select>
-                </div>
-                <div><label class="fld">加密口令（≥4位）</label><input type="password" id="cl-bk-pass" placeholder="仅存本机，云端存密文" /></div>
-                <div style="display:flex;align-items:end;gap:6px;">
-                  <button class="btn primary sm" style="flex:1;height:36px;" onclick="cloudBackupUpload()">上传备份</button>
-                  <button class="btn sm" style="flex:1;height:36px;" onclick="cloudBackupRestore()">拉取恢复</button>
-                </div>
+              <div class="cl-sum-right"><span id="lbl-ai-status">免配置可用</span> ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div class="cl-pills">
+                <button class="cl-pill active" id="ai-tab-web" onclick="switchAiMode('web')">免配置 · 复制发网页版（小白推荐）</button>
+                <button class="cl-pill" id="ai-tab-api" onclick="switchAiMode('api')">直连 API（软件内直接生成）</button>
               </div>
-              <div id="cl-bk-webdav-fields" class="form-3">
-                <div><label class="fld">WebDAV URL</label><input type="text" id="cl-bk-wurl" placeholder="https://dav.jianguoyun.com/dav/..." /></div>
-                <div><label class="fld">账号</label><input type="text" id="cl-bk-wuser" /></div>
-                <div><label class="fld">应用密码</label><input type="password" id="cl-bk-wpass" /></div>
-              </div>
-              <div id="cl-bk-gist-fields" class="form-2" style="display:none;">
-                <div><label class="fld">GitHub Token（gist 权限）</label><input type="password" id="cl-bk-gtok" /></div>
-                <div><label class="fld">Gist ID（留空自动新建私有 Gist）</label><input type="text" id="cl-bk-gid" /></div>
-              </div>
-            </div>
 
-            <!-- 3. Optional Partner Monitor -->
-            <div style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <b style="font-size:13px;">伴读 / 伴侣监督看板推送（脱敏加密）</b>
-                <div style="display:flex;gap:12px;align-items:center;">
-                  <label class="toggle-line"><span>变更自动推</span><input type="checkbox" id="cl-mon-auto" checked /></label>
-                  <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-mon-en" /></label>
+              <!-- Shared AI Task Input -->
+              <div style="display:grid;gap:8px;">
+                <div class="cl-pills">
+                  <button class="cl-pill active" data-aikind="plan" onclick="setAiKind('plan')">生成今日计划</button>
+                  <button class="cl-pill" data-aikind="writing" onclick="setAiKind('writing')">批改作文</button>
+                  <button class="cl-pill" data-aikind="speaking" onclick="setAiKind('speaking')">生成口语素材</button>
                 </div>
+                <textarea id="ai-user-input" rows="3" placeholder="（选填）生成计划可填补充要求（如：今天状态差只学90分钟）；批改作文直接粘贴段落；口语填话题名" style="height:auto;padding:10px 12px;resize:vertical;"></textarea>
               </div>
-              <div class="form-3" style="margin-bottom:8px;">
-                <div><label class="fld">方式</label>
-                  <select id="cl-mon-prov" onchange="toggleCloudProviders()">
-                    <option value="github">GitHub 仓库</option>
-                    <option value="webdav">WebDAV</option>
-                  </select>
-                </div>
-                <div><label class="fld">看板访问口令</label><input type="password" id="cl-mon-pass" placeholder="发给对方解锁用" /></div>
-                <div style="display:flex;align-items:end;gap:6px;">
-                  <button class="btn sm" style="flex:1;height:36px;" onclick="monitorPushNow()">立即推送</button>
-                  <button class="btn sm" style="flex:1;height:36px;" onclick="exportMonitorViewer()">导出 viewer.html</button>
-                </div>
-              </div>
-              <div id="cl-mon-gh-fields" class="form-2">
-                <div><label class="fld">仓库（owner/repo）</label><input type="text" id="cl-mon-repo" placeholder="user/my-checkin" /></div>
-                <div><label class="fld">GitHub Token（repo 权限）</label><input type="password" id="cl-mon-tok" /></div>
-              </div>
-              <div id="cl-mon-wd-fields" class="form-3" style="display:none;">
-                <div><label class="fld">WebDAV URL</label><input type="text" id="cl-mon-wurl" /></div>
-                <div><label class="fld">账号</label><input type="text" id="cl-mon-wuser" /></div>
-                <div><label class="fld">密码</label><input type="password" id="cl-mon-wpass" /></div>
-              </div>
-            </div>
 
-            <!-- 4. Minimal Webhook Notifier -->
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <b style="font-size:13px;">Webhook 完成通知（Bark / Server酱 / 钉钉 / 飞书 / TG / Discord）</b>
-                <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-wh-en" /></label>
+              <!-- Mode A: Zero-Config Web Paste -->
+              <div id="ai-pane-web" style="display:grid;gap:8px;">
+                <div class="cl-guide">
+                  <b>不用花钱、不用填 Key：</b>点下面任意按钮，软件自动把你的基线、错因和题目拼好提示词复制到剪贴板，并顺手打开网页版，直接 <code>Ctrl+V</code> 发送就行。
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn primary sm" onclick="copyAndOpenWebAi('https://www.doubao.com/chat/', '豆包')">复制并打开豆包</button>
+                  <button class="btn sm" onclick="copyAndOpenWebAi('https://chat.deepseek.com/', 'DeepSeek')">复制并打开 DeepSeek</button>
+                  <button class="btn sm" onclick="copyAndOpenWebAi('https://kimi.moonshot.cn/', 'Kimi')">复制并打开 Kimi</button>
+                  <button class="btn sm" onclick="copyAndOpenWebAi('https://tongyi.aliyun.com/qianwen/', '通义千问')">复制并打开通义千问</button>
+                  <button class="btn ghost sm" onclick="copyAndOpenWebAi('', '')">仅复制提示词</button>
+                </div>
               </div>
-              <div class="form-3" style="margin-bottom:8px;">
-                <div><label class="fld">Webhook URL</label><input type="text" id="cl-wh-url" placeholder="https://..." /></div>
-                <div><label class="fld">加签/Token/TG chat_id（选填）</label><input type="password" id="cl-wh-sec" /></div>
-                <div style="display:flex;align-items:end;gap:6px;">
-                  <button class="btn sm" style="flex:1;height:36px;" onclick="testWebhookNow()">发送测试</button>
-                  <button class="btn primary sm" style="flex:1;height:36px;" onclick="saveCloudSettings()">保存联网配置</button>
+
+              <!-- Mode B: Direct API -->
+              <div id="ai-pane-api" style="display:none;gap:10px;">
+                <div class="cl-pills" id="ai-brand-pills">
+                  <button class="cl-pill active" data-aiprov="deepseek" onclick="selectAiProvider('deepseek')">DeepSeek</button>
+                  <button class="cl-pill" data-aiprov="doubao" onclick="selectAiProvider('doubao')">豆包（火山方舟）</button>
+                  <button class="cl-pill" data-aiprov="kimi" onclick="selectAiProvider('kimi')">Kimi</button>
+                  <button class="cl-pill" data-aiprov="qwen" onclick="selectAiProvider('qwen')">通义千问</button>
+                  <button class="cl-pill" data-aiprov="custom" onclick="selectAiProvider('custom')">自定义</button>
+                </div>
+                <div class="cl-guide" id="ai-provider-guide"></div>
+                <div class="form-2">
+                  <div>
+                    <label class="fld" style="display:flex;justify-content:space-between;align-items:center;">
+                      <span>API Key（仅存本机）</span>
+                      <button class="cl-link-btn" id="ai-key-link" onclick="openAiKeyPage()" type="button">获取 Key →</button>
+                    </label>
+                    <input type="password" id="cl-ai-key" placeholder="粘贴你的 API Key" />
+                  </div>
+                  <div>
+                    <label class="fld" id="cl-ai-model-lbl">模型名称</label>
+                    <input type="text" id="cl-ai-model" placeholder="deepseek-chat" />
+                  </div>
+                </div>
+                <div id="cl-ai-url-row" style="display:none;">
+                  <label class="fld">接口地址 Base URL</label>
+                  <input type="text" id="cl-ai-url" placeholder="https://api.deepseek.com/v1" />
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button class="btn sm" onclick="testAndSaveAi()">测试并保存</button>
+                  <button class="btn primary sm" onclick="runAiAction()">立即用 AI 生成</button>
+                  <label class="toggle-line" style="margin-left:auto;"><span>启用直连</span><input type="checkbox" id="cl-ai-en" /></label>
+                </div>
+              </div>
+
+              <div id="ai-result-box" class="cl-output" style="display:none;"></div>
+            </div>
+          </details>
+
+          <!-- CARD 2: Cloud Backup (Baidu / Quark / Aliyun Sync Folder first) -->
+          <details class="cl-acc" id="acc-backup">
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot" id="dot-bk"></span>
+                <div>
+                  <div class="cl-sum-title">云备份 · 百度网盘 / 夸克 / 阿里云盘 / 坚果云</div>
+                  <div class="cl-sum-desc">选一个网盘同步文件夹就能自动备份防丢，不用申请任何 API</div>
+                </div>
+              </div>
+              <div class="cl-sum-right"><span id="lbl-bk-status">未设置</span> ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div class="cl-guide">
+                <b>推荐：网盘同步文件夹备份（零门槛）</b>
+                <ol>
+                  <li>点「选择文件夹」，选中你电脑上的 <b>百度网盘 / 夸克 / 阿里云盘 / OneDrive</b> 同步目录</li>
+                  <li>自己设一个 <b>备份密码</b>（加密后再存进网盘，隐私不外泄）</li>
+                  <li>点「立即备份」，网盘客户端会自动上传；换电脑选同一个目录输入密码点「恢复」即可</li>
+                </ol>
+              </div>
+              <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;">
+                <div style="flex:1;min-width:220px;">
+                  <label class="fld">网盘同步文件夹路径</label>
+                  <input type="text" id="cl-bk-folder" placeholder="点击右侧按钮选择百度网盘/夸克同步目录" />
+                </div>
+                <button class="btn sm" style="height:36px;" onclick="pickBackupFolder()">选择文件夹</button>
+              </div>
+              <div class="form-2">
+                <div>
+                  <label class="fld">备份加密密码（≥4位，请记牢）</label>
+                  <input type="password" id="cl-bk-pass" placeholder="用于加密保护你的学习记录" />
+                </div>
+                <div style="display:flex;align-items:end;gap:8px;">
+                  <button class="btn primary sm" style="flex:1;height:36px;" onclick="backupFolderSaveAndUpload()">立即备份</button>
+                  <button class="btn sm" style="flex:1;height:36px;" onclick="backupFolderRestore()">从备份恢复</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <label class="toggle-line"><span>关闭软件时顺手备份一份到网盘文件夹</span><input type="checkbox" id="cl-bk-close" /></label>
+                <button class="btn sm" onclick="saveBackupFolderSettings()">保存备份设置</button>
+              </div>
+
+              <!-- Optional Jianguoyun WebDAV -->
+              <details style="margin-top:4px;">
+                <summary style="cursor:pointer;font-size:12px;color:var(--muted);">进阶：改用坚果云 WebDAV 自动同步 ▸</summary>
+                <div style="margin-top:10px;display:grid;gap:8px;">
+                  <div class="cl-guide">坚果云网页版 → 账户信息 → 安全选项 → 第三方应用管理 → 添加应用，生成应用密码后填在下面（URL 默认填 <code>https://dav.jianguoyun.com/dav/</code>）。</div>
+                  <div class="form-3">
+                    <div><label class="fld">WebDAV 地址</label><input type="text" id="cl-bk-wurl" placeholder="https://dav.jianguoyun.com/dav/" /></div>
+                    <div><label class="fld">坚果云邮箱</label><input type="text" id="cl-bk-wuser" /></div>
+                    <div><label class="fld">应用密码</label><input type="password" id="cl-bk-wpass" /></div>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn sm" onclick="useWebdavUpload()">用坚果云上传</button>
+                    <button class="btn sm" onclick="useWebdavRestore()">用坚果云恢复</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </details>
+
+          <!-- CARD 3: Notifications (Platform-specific fields only) -->
+          <details class="cl-acc" id="acc-wh">
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot" id="dot-wh"></span>
+                <div>
+                  <div class="cl-sum-title">打卡提醒 · 钉钉 / 飞书 / 微信 / Bark</div>
+                  <div class="cl-sum-desc">完成专注或今日保底通关时，发一条小提醒到手机或监督群</div>
+                </div>
+              </div>
+              <div class="cl-sum-right"><span id="lbl-wh-status">未开启</span> ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div class="cl-pills" id="wh-brand-pills">
+                <button class="cl-pill active" data-whplat="dingtalk" onclick="selectWhPlatform('dingtalk')">钉钉群</button>
+                <button class="cl-pill" data-whplat="feishu" onclick="selectWhPlatform('feishu')">飞书群</button>
+                <button class="cl-pill" data-whplat="serverchan" onclick="selectWhPlatform('serverchan')">微信 Server酱</button>
+                <button class="cl-pill" data-whplat="bark" onclick="selectWhPlatform('bark')">Bark (iPhone)</button>
+                <button class="cl-pill" data-whplat="telegram" onclick="selectWhPlatform('telegram')">Telegram</button>
+                <button class="cl-pill" data-whplat="discord" onclick="selectWhPlatform('discord')">Discord</button>
+              </div>
+              <div class="cl-guide" id="wh-guide"></div>
+              <div id="wh-fields-wrap" class="form-2">
+                <div>
+                  <label class="fld" id="wh-url-lbl">机器人 Webhook 地址</label>
+                  <input type="text" id="cl-wh-url" placeholder="https://oapi.dingtalk.com/robot/send?access_token=..." />
+                </div>
+                <div id="wh-sec-wrap">
+                  <label class="fld" id="wh-sec-lbl">加签密钥（SEC...）</label>
+                  <input type="password" id="cl-wh-sec" placeholder="SEC..." />
                 </div>
               </div>
               <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
-                <label class="toggle-line"><span>计时/记录完成通知</span><input type="checkbox" id="cl-wh-done" checked /></label>
-                <label class="toggle-line"><span>保底通关通知</span><input type="checkbox" id="cl-wh-must" checked /></label>
-                <label class="toggle-line"><span>开始专注通知（可选）</span><input type="checkbox" id="cl-wh-start" /></label>
+                <label class="toggle-line"><span>完成一次专注</span><input type="checkbox" id="cl-wh-done" checked /></label>
+                <label class="toggle-line"><span>今日保底全通关</span><input type="checkbox" id="cl-wh-must" checked /></label>
+                <label class="toggle-line"><span>开始专注（少打扰默认关）</span><input type="checkbox" id="cl-wh-start" /></label>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <label class="toggle-line"><span>启用打卡提醒</span><input type="checkbox" id="cl-wh-en" /></label>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn sm" onclick="saveWhSettings()">保存提醒设置</button>
+                  <button class="btn primary sm" onclick="testWebhookNow()">保存并发送测试</button>
+                </div>
               </div>
             </div>
-          </div>
-        </details>
+          </details>
+
+          <!-- CARD 4: IELTS Resource Search & Public Topic Catalog -->
+          <details class="cl-acc" id="acc-res" open>
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot on"></span>
+                <div>
+                  <div class="cl-sum-title">雅思题库搜索 · 公开话题索引</div>
+                  <div class="cl-sum-desc">关键词一键直达 B站 / 知乎 / 小红书 / IELTS Liz 等免费学习资源</div>
+                </div>
+              </div>
+              <div class="cl-sum-right"><span id="cl-cat-lbl">内置索引</span> ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="res-search-q" placeholder="搜真题解析或话题，如：C18 T1、教育类写作、Part 2 地点" style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')searchIeltsResource('bilibili')" />
+                <button class="btn sm" style="height:36px;" onclick="updateCatalogNow()">更新公开题库索引</button>
+              </div>
+              <div class="cl-pills">
+                <button class="cl-pill" onclick="searchIeltsResource('bilibili')">搜 B站精听/解析</button>
+                <button class="cl-pill" onclick="searchIeltsResource('zhihu')">搜知乎</button>
+                <button class="cl-pill" onclick="searchIeltsResource('xhs')">搜小红书</button>
+                <button class="cl-pill" onclick="searchIeltsResource('liz')">IELTS Liz</button>
+                <button class="cl-pill" onclick="searchIeltsResource('simon')">IELTS Simon</button>
+                <button class="cl-pill" onclick="searchIeltsResource('official')">雅思官方样例</button>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);">注：受版权保护的剑雅原题与音频不内置下载；下面收录公开高频母题，<b>点任意话题</b>可直接送去「AI 助教」出思路或批改：</div>
+              <div class="cl-pills">
+                <button class="cl-pill active" data-cattab="speaking_p2" onclick="switchCatalogTab('speaking_p2')">口语 Part 2</button>
+                <button class="cl-pill" data-cattab="speaking_p1" onclick="switchCatalogTab('speaking_p1')">口语 Part 1</button>
+                <button class="cl-pill" data-cattab="writing_t2" onclick="switchCatalogTab('writing_t2')">写作大作文</button>
+                <button class="cl-pill" data-cattab="writing_t1" onclick="switchCatalogTab('writing_t1')">写作小作文</button>
+              </div>
+              <div class="cl-topic-grid" id="cl-topic-grid"></div>
+            </div>
+          </details>
+
+          <!-- Collapsed Advanced / Geek Section -->
+          <details class="cl-acc" id="acc-adv">
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot" id="dot-adv"></span>
+                <div>
+                  <div class="cl-sum-title">进阶选项 · GitHub 同步 / 伴读监督网页</div>
+                  <div class="cl-sum-desc">给会用 GitHub Token 的进阶玩家，普通用户无需展开</div>
+                </div>
+              </div>
+              <div class="cl-sum-right">可选 ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b style="font-size:12.5px;">GitHub 私有 Gist 加密备份</b>
+                <label class="toggle-line"><span>启动自动检查软件更新</span><input type="checkbox" id="cl-upd-en" checked /></label>
+              </div>
+              <div class="form-2">
+                <div><label class="fld">GitHub Token（gist 权限）</label><input type="password" id="cl-bk-gtok" /></div>
+                <div><label class="fld">Gist ID（留空自动新建）</label><input type="text" id="cl-bk-gid" /></div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn sm" onclick="useGistUpload()">Gist 上传备份</button>
+                <button class="btn sm" onclick="useGistRestore()">Gist 拉取恢复</button>
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:12px;display:grid;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b style="font-size:12.5px;">伴读 / 伴侣监督看板（仅推今日清单，加密脱敏）</b>
+                  <div style="display:flex;gap:12px;">
+                    <label class="toggle-line"><span>变更自动推</span><input type="checkbox" id="cl-mon-auto" checked /></label>
+                    <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-mon-en" /></label>
+                  </div>
+                </div>
+                <div class="form-3">
+                  <div><label class="fld">方式</label>
+                    <select id="cl-mon-prov" onchange="toggleCloudProviders()">
+                      <option value="github">GitHub 仓库</option>
+                      <option value="webdav">WebDAV</option>
+                    </select>
+                  </div>
+                  <div><label class="fld">看板访问口令</label><input type="password" id="cl-mon-pass" placeholder="发给对方解锁用" /></div>
+                  <div style="display:flex;align-items:end;gap:6px;">
+                    <button class="btn sm" style="flex:1;height:36px;" onclick="monitorPushNow()">立即推送</button>
+                    <button class="btn sm" style="flex:1;height:36px;" onclick="exportMonitorViewer()">导出 viewer.html</button>
+                  </div>
+                </div>
+                <div id="cl-mon-gh-fields" class="form-2">
+                  <div><label class="fld">仓库（owner/repo）</label><input type="text" id="cl-mon-repo" placeholder="user/my-checkin" /></div>
+                  <div><label class="fld">GitHub Token（repo 权限）</label><input type="password" id="cl-mon-tok" /></div>
+                </div>
+                <div id="cl-mon-wd-fields" class="form-3" style="display:none;">
+                  <div><label class="fld">WebDAV URL</label><input type="text" id="cl-mon-wurl" /></div>
+                  <div><label class="fld">账号</label><input type="text" id="cl-mon-wuser" /></div>
+                  <div><label class="fld">密码</label><input type="password" id="cl-mon-wpass" /></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button class="btn primary sm" onclick="saveAdvSettings()">保存进阶设置</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
   </main>
@@ -3603,17 +3890,166 @@ async function saveGoalSettings() {
 }
 
 // ============================================================
-// Optional Offline-First Online Extensions (v2.4.0)
+// Simple China-Friendly Online Extensions (v2.5.0)
 // ============================================================
 let latestReleaseUrl = "";
+let aiPresetsMap = {
+  deepseek: {
+    id: "deepseek", name: "DeepSeek", base_url: "https://api.deepseek.com/v1", default_model: "deepseek-chat",
+    model_placeholder: "deepseek-chat", key_url: "https://platform.deepseek.com/api_keys", web_url: "https://chat.deepseek.com/",
+    guide: ["点击右侧「获取 Key」登录 DeepSeek 开放平台", "在 API keys 页面点「创建 API key」并复制", "粘贴到下方 API Key 框，点「测试并保存」即可（充 10 元可用很久）"],
+  },
+  doubao: {
+    id: "doubao", name: "豆包（火山方舟）", base_url: "https://ark.cn-beijing.volces.com/api/v3", default_model: "",
+    model_placeholder: "填模型 ID（如 doubao-seed-1-6-...）或接入点 ep-...", key_url: "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey", web_url: "https://www.doubao.com/chat/",
+    guide: ["点击右侧「获取 Key」登录火山方舟控制台（个人可免费开通试用额度）", "在「API Key 管理」新建并复制 API Key，粘贴到下方框里", "再点左侧「在线推理 → 创建推理接入点」（或「模型广场」查看模型 ID），把 ep-... 或完整模型 ID 填进「模型 ID」框，点「测试并保存」"],
+  },
+  kimi: {
+    id: "kimi", name: "Kimi（月之暗面）", base_url: "https://api.moonshot.cn/v1", default_model: "moonshot-v1-8k",
+    model_placeholder: "moonshot-v1-8k", key_url: "https://platform.moonshot.cn/console/api-keys", web_url: "https://kimi.moonshot.cn/",
+    guide: ["点击右侧「获取 Key」登录 Moonshot 开放平台", "在 API Key 管理里新建并复制 Key", "粘贴后点「测试并保存」，默认使用 moonshot-v1-8k"],
+  },
+  qwen: {
+    id: "qwen", name: "通义千问（百炼）", base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1", default_model: "qwen-plus",
+    model_placeholder: "qwen-plus", key_url: "https://bailian.console.aliyun.com/", web_url: "https://tongyi.aliyun.com/qianwen/",
+    guide: ["点击右侧「获取 Key」打开阿里云百炼控制台", "右上角头像或左侧「API-KEY」新建并复制 Key", "粘贴后点「测试并保存」，默认使用 qwen-plus"],
+  },
+  custom: {
+    id: "custom", name: "自定义兼容接口", base_url: "", default_model: "",
+    model_placeholder: "模型名称（如 gpt-4o-mini / glm-4-flash）", key_url: "", web_url: "https://www.doubao.com/chat/",
+    guide: ["适用于任何兼容 OpenAI /v1/chat/completions 的平台（如硅基流动、智谱、本地 Ollama）", "填入接口地址 Base URL、API Key 与模型名称", "点击「测试并保存」确认连通"],
+  },
+};
+let resourceSourcesList = [
+  { id: "bilibili", name: "B站精听/解析", url: "https://search.bilibili.com/all?keyword=雅思+{q}" },
+  { id: "zhihu", name: "知乎解析", url: "https://www.zhihu.com/search?type=content&q=雅思+{q}" },
+  { id: "xhs", name: "小红书笔记", url: "https://www.xiaohongshu.com/search_result?keyword=雅思+{q}" },
+  { id: "liz", name: "IELTS Liz", url: "https://www.google.com/search?q=site:ieltsliz.com+{q}" },
+  { id: "simon", name: "IELTS Simon", url: "https://www.google.com/search?q=site:ielts-simon.com+{q}" },
+  { id: "official", name: "雅思官方样例", url: "https://ielts.org/take-a-test/preparation-resources/sample-test-questions" },
+];
+let catalogDataCache = {};
+let currentAiMode = "web";
+let currentAiKind = "plan";
+let currentAiProv = "deepseek";
+let currentWhPlat = "dingtalk";
+let currentCatTab = "speaking_p2";
+
+const WH_META = {
+  dingtalk: {
+    guide: "<b>钉钉群 30 秒配置：</b>① 建一个 2 人小群 → ② 群设置 → 智能群助手 → 添加「自定义机器人」→ ③ 安全设置选「加签」→ ④ 复制 Webhook 地址和 SEC... 密钥。",
+    urlLbl: "钉钉 Webhook 地址", urlPh: "https://oapi.dingtalk.com/robot/send?access_token=...",
+    showSec: true, secLbl: "加签密钥（SEC...）", secPh: "SEC...",
+  },
+  feishu: {
+    guide: "<b>飞书群 30 秒配置：</b>群设置 → 群机器人 → 添加机器人 → 自定义机器人 → 复制 Webhook 地址贴到下面（无需密钥）。",
+    urlLbl: "飞书 Webhook 地址", urlPh: "https://open.feishu.cn/open-apis/bot/v2/hook/...",
+    showSec: false, secLbl: "", secPh: "",
+  },
+  serverchan: {
+    guide: "<b>微信提醒（Server酱）：</b>微信搜「Server酱」关注并登录 sct.ftqq.com，复制 SendKey，拼成 <code>https://sctapi.ftqq.com/你的SendKey.send</code> 填进来即可。",
+    urlLbl: "Server酱发送地址", urlPh: "https://sctapi.ftqq.com/SCTxxx.send",
+    showSec: false, secLbl: "", secPh: "",
+  },
+  bark: {
+    guide: "<b>Bark (iPhone)：</b>App Store 安装 Bark，打开首页复制你的推送链接（以 <code>/</code> 结尾），贴在下面即可，秒收 iPhone 推送。",
+    urlLbl: "Bark 推送链接", urlPh: "https://api.day.app/你的Key/",
+    showSec: false, secLbl: "", secPh: "",
+  },
+  telegram: {
+    guide: "<b>Telegram：</b>找 @BotFather 创建 Bot 拿 Token，填入 <code>https://api.telegram.org/bot你的Token/sendMessage</code>，下方填你的 chat_id。",
+    urlLbl: "Telegram sendMessage URL", urlPh: "https://api.telegram.org/bot.../sendMessage",
+    showSec: true, secLbl: "Chat ID", secPh: "如 123456789",
+  },
+  discord: {
+    guide: "<b>Discord：</b>频道设置 → 整合 → Webhook → 新建并复制 Webhook URL 贴到下面即可。",
+    urlLbl: "Discord Webhook 地址", urlPh: "https://discord.com/api/webhooks/...",
+    showSec: false, secLbl: "", secPh: "",
+  },
+};
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
 function toggleCloudProviders() {
-  const bkP = document.getElementById("cl-bk-prov").value;
-  document.getElementById("cl-bk-webdav-fields").style.display = bkP === "webdav" ? "grid" : "none";
-  document.getElementById("cl-bk-gist-fields").style.display = bkP === "gist" ? "grid" : "none";
   const mP = document.getElementById("cl-mon-prov").value;
   document.getElementById("cl-mon-gh-fields").style.display = mP === "github" ? "grid" : "none";
   document.getElementById("cl-mon-wd-fields").style.display = mP === "webdav" ? "grid" : "none";
+}
+
+function switchAiMode(mode) {
+  currentAiMode = mode === "api" ? "api" : "web";
+  document.getElementById("ai-tab-web").classList.toggle("active", currentAiMode === "web");
+  document.getElementById("ai-tab-api").classList.toggle("active", currentAiMode === "api");
+  document.getElementById("ai-pane-web").style.display = currentAiMode === "web" ? "grid" : "none";
+  document.getElementById("ai-pane-api").style.display = currentAiMode === "api" ? "grid" : "none";
+}
+
+function setAiKind(kind) {
+  currentAiKind = kind || "plan";
+  document.querySelectorAll("[data-aikind]").forEach(b => b.classList.toggle("active", b.dataset.aikind === currentAiKind));
+  const ta = document.getElementById("ai-user-input");
+  if (currentAiKind === "plan") ta.placeholder = "（选填）补充今日要求，例如：今天很累只想学 90 分钟，多练听力";
+  else if (currentAiKind === "writing") ta.placeholder = "把你的雅思小作文或大作文段落粘贴到这里…";
+  else ta.placeholder = "输入口语话题名，例如：一个你喜欢的安静场所 / 一件学到的新技能";
+}
+
+function selectAiProvider(prov, keepValues = false) {
+  currentAiProv = aiPresetsMap[prov] ? prov : (prov === "custom" ? "custom" : "deepseek");
+  document.querySelectorAll("[data-aiprov]").forEach(b => b.classList.toggle("active", b.dataset.aiprov === currentAiProv));
+  const p = aiPresetsMap[currentAiProv] || { name: "自定义", base_url: "", default_model: "", model_placeholder: "模型名称", key_url: "", guide: ["填入兼容 OpenAI 的接口地址、API Key 和模型名。"] };
+  const guideEl = document.getElementById("ai-provider-guide");
+  guideEl.innerHTML = `<b>${escHtml(p.name)} 怎么连：</b><ol>${(p.guide || []).map(x => `<li>${escHtml(x)}</li>`).join("")}</ol>`;
+  const keyBtn = document.getElementById("ai-key-link");
+  keyBtn.style.display = p.key_url ? "inline" : "none";
+  const modelEl = document.getElementById("cl-ai-model");
+  const modelLbl = document.getElementById("cl-ai-model-lbl");
+  modelEl.placeholder = p.model_placeholder || "模型名称";
+  modelLbl.textContent = currentAiProv === "doubao" ? "模型 ID / 推理接入点（ep-...）" : "模型名称";
+  const urlRow = document.getElementById("cl-ai-url-row");
+  urlRow.style.display = currentAiProv === "custom" ? "block" : "none";
+  if (!keepValues) {
+    document.getElementById("cl-ai-url").value = p.base_url || "";
+    modelEl.value = p.default_model || "";
+  }
+}
+
+async function openAiKeyPage() {
+  const p = aiPresetsMap[currentAiProv] || {};
+  if (isDesktop && p.key_url) await window.pywebview.api.open_external_url(p.key_url);
+}
+
+function selectWhPlatform(plat) {
+  currentWhPlat = WH_META[plat] ? plat : "dingtalk";
+  document.querySelectorAll("[data-whplat]").forEach(b => b.classList.toggle("active", b.dataset.whplat === currentWhPlat));
+  const m = WH_META[currentWhPlat];
+  document.getElementById("wh-guide").innerHTML = m.guide;
+  document.getElementById("wh-url-lbl").textContent = m.urlLbl;
+  document.getElementById("cl-wh-url").placeholder = m.urlPh;
+  document.getElementById("wh-sec-wrap").style.display = m.showSec ? "block" : "none";
+  document.getElementById("wh-fields-wrap").className = m.showSec ? "form-2" : "";
+  if (m.showSec) {
+    document.getElementById("wh-sec-lbl").textContent = m.secLbl;
+    document.getElementById("cl-wh-sec").placeholder = m.secPh;
+  }
+}
+
+function refreshCloudStatusBadges(cfg) {
+  const ai = cfg.ai || {};
+  const bk = cfg.backup || {};
+  const wh = cfg.webhook || {};
+  const mon = cfg.monitor || {};
+  const aiOn = Boolean(ai.enabled && ai.api_key);
+  document.getElementById("dot-ai").classList.toggle("on", aiOn);
+  document.getElementById("lbl-ai-status").textContent = aiOn ? `直连 ${(aiPresetsMap[ai.provider] || {}).name || ai.provider}` : "免配置可用";
+  const bkOn = Boolean(bk.local_folder || bk.webdav_url || bk.gist_id);
+  document.getElementById("dot-bk").classList.toggle("on", bkOn);
+  document.getElementById("lbl-bk-status").textContent = bk.local_folder ? "已选同步盘" : (bk.webdav_url ? "坚果云" : (bk.gist_id ? "Gist" : "未设置"));
+  const whOn = Boolean(wh.enabled && wh.url);
+  document.getElementById("dot-wh").classList.toggle("on", whOn);
+  document.getElementById("lbl-wh-status").textContent = whOn ? "已开启" : "未开启";
+  document.getElementById("dot-adv").classList.toggle("on", Boolean(mon.enabled));
 }
 
 async function loadCloudSettingsUI() {
@@ -3622,18 +4058,28 @@ async function loadCloudSettingsUI() {
     const res = await window.pywebview.api.get_cloud_config();
     if (!res || !res.ok) return;
     const c = res.config || {};
-    document.getElementById("cloud-ver-tag").textContent = `v${res.version || "2.4.0"} · 点击展开`;
+    if (res.ai_presets && Object.keys(res.ai_presets).length) aiPresetsMap = Object.assign({}, aiPresetsMap, res.ai_presets);
+    resourceSourcesList = res.resource_sources || [];
+    document.getElementById("cloud-ver-tag").textContent = `v${res.version || "2.5.0"}`;
     document.getElementById("cl-upd-en").checked = c.check_updates !== false;
+
+    const ai = c.ai || {};
+    document.getElementById("cl-ai-en").checked = Boolean(ai.enabled);
+    document.getElementById("cl-ai-key").value = ai.api_key || "";
+    document.getElementById("cl-ai-model").value = ai.model || "";
+    document.getElementById("cl-ai-url").value = ai.base_url || "";
+    selectAiProvider(ai.provider || "deepseek", true);
+
     const bk = c.backup || {};
-    document.getElementById("cl-bk-en").checked = Boolean(bk.enabled);
-    document.getElementById("cl-bk-close").checked = Boolean(bk.sync_on_close);
-    document.getElementById("cl-bk-prov").value = bk.provider || "webdav";
+    document.getElementById("cl-bk-folder").value = bk.local_folder || "";
     document.getElementById("cl-bk-pass").value = bk.passcode || "";
+    document.getElementById("cl-bk-close").checked = Boolean(bk.sync_on_close);
     document.getElementById("cl-bk-wurl").value = bk.webdav_url || "";
     document.getElementById("cl-bk-wuser").value = bk.webdav_user || "";
     document.getElementById("cl-bk-wpass").value = bk.webdav_password || "";
     document.getElementById("cl-bk-gtok").value = bk.github_token || "";
     document.getElementById("cl-bk-gid").value = bk.gist_id || "";
+
     const mon = c.monitor || {};
     document.getElementById("cl-mon-en").checked = Boolean(mon.enabled);
     document.getElementById("cl-mon-auto").checked = mon.auto_push !== false;
@@ -3644,6 +4090,7 @@ async function loadCloudSettingsUI() {
     document.getElementById("cl-mon-wurl").value = mon.webdav_url || "";
     document.getElementById("cl-mon-wuser").value = mon.webdav_user || "";
     document.getElementById("cl-mon-wpass").value = mon.webdav_password || "";
+
     const wh = c.webhook || {};
     document.getElementById("cl-wh-en").checked = Boolean(wh.enabled);
     document.getElementById("cl-wh-url").value = wh.url || "";
@@ -3651,26 +4098,220 @@ async function loadCloudSettingsUI() {
     document.getElementById("cl-wh-done").checked = wh.notify_session_done !== false;
     document.getElementById("cl-wh-must").checked = wh.notify_must_clear !== false;
     document.getElementById("cl-wh-start").checked = Boolean(wh.notify_session_start);
+    selectWhPlatform(wh.platform || "dingtalk");
+
     const cat = c.catalog || {};
-    document.getElementById("cl-cat-lbl").textContent = cat.cached_version ? `题库包：已缓存 ${cat.cached_version}` : "题库包：内置离线";
+    document.getElementById("cl-cat-lbl").textContent = cat.cached_version ? `已更新 ${cat.cached_version}` : "内置索引";
     toggleCloudProviders();
+    refreshCloudStatusBadges(c);
+    await loadCatalogTopicsUI();
   } catch (e) {}
 }
 
-function collectCloudPatch() {
+async function saveCloudPatch(patch, okMsg) {
+  if (!isDesktop) return null;
+  const res = await window.pywebview.api.save_cloud_config(patch);
+  if (res && res.ok) {
+    refreshCloudStatusBadges(res.config || {});
+    if (okMsg) showToast(okMsg);
+  } else {
+    showToast("保存失败：" + (res ? res.error : ""));
+  }
+  return res;
+}
+
+function collectAiPatch() {
+  const p = aiPresetsMap[currentAiProv] || {};
   return {
-    check_updates: document.getElementById("cl-upd-en").checked,
+    enabled: document.getElementById("cl-ai-en").checked,
+    provider: currentAiProv,
+    base_url: document.getElementById("cl-ai-url").value.trim() || p.base_url || "",
+    model: document.getElementById("cl-ai-model").value.trim() || p.default_model || "",
+    api_key: document.getElementById("cl-ai-key").value.trim(),
+  };
+}
+
+async function testAndSaveAi() {
+  if (!isDesktop) return;
+  const box = document.getElementById("ai-result-box");
+  box.style.display = "block";
+  box.textContent = "正在测试连接…";
+  const aiPatch = collectAiPatch();
+  const res = await window.pywebview.api.ai_test_connection(aiPatch);
+  if (res && res.ok) {
+    aiPatch.enabled = true;
+    document.getElementById("cl-ai-en").checked = true;
+    await saveCloudPatch({ ai: aiPatch }, "AI 连接成功并已保存");
+    box.textContent = `✅ 连接成功！当前模型：${res.model || aiPatch.model}`;
+  } else {
+    box.textContent = `连接失败：${res ? res.error : "未知错误"}`;
+  }
+}
+
+async function copyAndOpenWebAi(url, name) {
+  if (!isDesktop) return;
+  const txt = document.getElementById("ai-user-input").value.trim();
+  const res = await window.pywebview.api.build_web_ai_prompt(currentAiKind, txt, null);
+  if (!res || !res.ok) { showToast("生成提示词失败"); return; }
+  try { await navigator.clipboard.writeText(res.prompt); }
+  catch (e) {
+    const tmp = document.createElement("textarea"); tmp.value = res.prompt; document.body.appendChild(tmp); tmp.select(); document.execCommand("copy"); tmp.remove();
+  }
+  if (url) {
+    await window.pywebview.api.open_external_url(url);
+    showToast(`提示词已复制，已打开${name}，直接粘贴发送即可`);
+  } else {
+    showToast("提示词已复制到剪贴板");
+  }
+}
+
+async function runAiAction() {
+  if (!isDesktop) return;
+  const aiPatch = collectAiPatch();
+  await saveCloudPatch({ ai: aiPatch }, "");
+  const txt = document.getElementById("ai-user-input").value.trim();
+  const box = document.getElementById("ai-result-box");
+  box.style.display = "block";
+  box.textContent = "AI 思考中，请稍候（约 5–20 秒）…";
+  if (currentAiKind === "plan") {
+    const res = await window.pywebview.api.ai_generate_plan(null, null, txt);
+    if (res && res.ok) {
+      box.textContent = `✅ 已为 ${res.date} 生成 ${res.tasks.length} 条任务并写入首页「今日作战清单」（模型：${res.model}）：\n` +
+        res.tasks.map((t, i) => `${i + 1}. [${t.slot}/${t.priority === "must" ? "保底" : "冲刺"}] ${t.title}（${t.minutes}m）`).join("\n");
+      showToast("AI 计划已写入首页作战清单");
+      if (typeof loadDailyPlan === "function") loadDailyPlan(true);
+    } else {
+      box.textContent = `生成失败：${res ? res.error : "请检查 API Key 与模型名"}`;
+    }
+  } else {
+    const res = await window.pywebview.api.ai_coach_ask(currentAiKind, txt);
+    if (res && res.ok) {
+      box.textContent = res.text;
+      showToast("AI 回复已生成");
+    } else {
+      box.textContent = `请求失败：${res ? res.error : "请检查 API Key 与网络"}`;
+    }
+  }
+}
+
+async function pickBackupFolder() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.select_backup_folder();
+  if (res && res.ok && res.folder) {
+    document.getElementById("cl-bk-folder").value = res.folder;
+    showToast("已选择网盘同步文件夹");
+    await saveBackupFolderSettings();
+  }
+}
+
+async function saveBackupFolderSettings() {
+  await saveCloudPatch({
     backup: {
-      enabled: document.getElementById("cl-bk-en").checked,
-      sync_on_close: document.getElementById("cl-bk-close").checked,
-      provider: document.getElementById("cl-bk-prov").value,
+      provider: "folder",
+      enabled: Boolean(document.getElementById("cl-bk-folder").value.trim()),
+      local_folder: document.getElementById("cl-bk-folder").value.trim(),
       passcode: document.getElementById("cl-bk-pass").value.trim(),
+      sync_on_close: document.getElementById("cl-bk-close").checked,
+    },
+  }, "备份设置已保存");
+}
+
+async function backupFolderSaveAndUpload() {
+  await saveBackupFolderSettings();
+  const res = await window.pywebview.api.cloud_backup_upload();
+  if (res && res.ok) showToast(`已加密备份到同步文件夹（${(res.bytes / 1024).toFixed(1)} KB）`);
+  else showToast("备份失败：" + (res ? res.error : ""));
+}
+
+async function backupFolderRestore() {
+  await saveBackupFolderSettings();
+  const res = await window.pywebview.api.cloud_backup_restore();
+  if (res && res.ok) {
+    showToast("已从备份恢复（原数据已留本地快照），正在刷新…");
+    setTimeout(() => location.reload(), 900);
+  } else {
+    showToast(res ? res.error : "恢复失败");
+  }
+}
+
+async function useWebdavUpload() {
+  await saveCloudPatch({
+    backup: {
+      provider: "webdav", enabled: true, passcode: document.getElementById("cl-bk-pass").value.trim(),
       webdav_url: document.getElementById("cl-bk-wurl").value.trim(),
       webdav_user: document.getElementById("cl-bk-wuser").value.trim(),
       webdav_password: document.getElementById("cl-bk-wpass").value,
+    },
+  }, "");
+  const res = await window.pywebview.api.cloud_backup_upload();
+  showToast(res && res.ok ? `坚果云备份成功（${(res.bytes / 1024).toFixed(1)} KB）` : ("上传失败：" + (res ? res.error : "")));
+}
+
+async function useWebdavRestore() {
+  await saveCloudPatch({
+    backup: {
+      provider: "webdav", passcode: document.getElementById("cl-bk-pass").value.trim(),
+      webdav_url: document.getElementById("cl-bk-wurl").value.trim(),
+      webdav_user: document.getElementById("cl-bk-wuser").value.trim(),
+      webdav_password: document.getElementById("cl-bk-wpass").value,
+    },
+  }, "");
+  const res = await window.pywebview.api.cloud_backup_restore();
+  if (res && res.ok) { showToast("已从坚果云恢复，正在刷新…"); setTimeout(() => location.reload(), 900); }
+  else showToast(res ? res.error : "恢复失败");
+}
+
+async function useGistUpload() {
+  await saveCloudPatch({
+    backup: {
+      provider: "gist", enabled: true, passcode: document.getElementById("cl-bk-pass").value.trim(),
       github_token: document.getElementById("cl-bk-gtok").value.trim(),
       gist_id: document.getElementById("cl-bk-gid").value.trim(),
     },
+  }, "");
+  const res = await window.pywebview.api.cloud_backup_upload();
+  if (res && res.ok) {
+    if (res.gist_id) document.getElementById("cl-bk-gid").value = res.gist_id;
+    showToast(`Gist 备份成功（${(res.bytes / 1024).toFixed(1)} KB）`);
+  } else showToast("上传失败：" + (res ? res.error : ""));
+}
+
+async function useGistRestore() {
+  await saveCloudPatch({
+    backup: {
+      provider: "gist", passcode: document.getElementById("cl-bk-pass").value.trim(),
+      github_token: document.getElementById("cl-bk-gtok").value.trim(),
+      gist_id: document.getElementById("cl-bk-gid").value.trim(),
+    },
+  }, "");
+  const res = await window.pywebview.api.cloud_backup_restore();
+  if (res && res.ok) { showToast("已从 Gist 恢复，正在刷新…"); setTimeout(() => location.reload(), 900); }
+  else showToast(res ? res.error : "恢复失败");
+}
+
+async function saveWhSettings(msg = "提醒设置已保存") {
+  await saveCloudPatch({
+    webhook: {
+      enabled: document.getElementById("cl-wh-en").checked,
+      platform: currentWhPlat,
+      url: document.getElementById("cl-wh-url").value.trim(),
+      secret: document.getElementById("cl-wh-sec").value.trim(),
+      notify_session_done: document.getElementById("cl-wh-done").checked,
+      notify_must_clear: document.getElementById("cl-wh-must").checked,
+      notify_session_start: document.getElementById("cl-wh-start").checked,
+    },
+  }, msg);
+}
+
+async function testWebhookNow() {
+  await saveWhSettings("");
+  const res = await window.pywebview.api.webhook_test();
+  showToast(res && res.ok ? "测试提醒已发送，请查看手机/群消息" : ("发送失败：" + (res ? res.error : "")));
+}
+
+async function saveAdvSettings(msg = "进阶设置已保存") {
+  await saveCloudPatch({
+    check_updates: document.getElementById("cl-upd-en").checked,
     monitor: {
       enabled: document.getElementById("cl-mon-en").checked,
       auto_push: document.getElementById("cl-mon-auto").checked,
@@ -3682,21 +4323,69 @@ function collectCloudPatch() {
       webdav_user: document.getElementById("cl-mon-wuser").value.trim(),
       webdav_password: document.getElementById("cl-mon-wpass").value,
     },
-    webhook: {
-      enabled: document.getElementById("cl-wh-en").checked,
-      url: document.getElementById("cl-wh-url").value.trim(),
-      secret: document.getElementById("cl-wh-sec").value.trim(),
-      notify_session_done: document.getElementById("cl-wh-done").checked,
-      notify_must_clear: document.getElementById("cl-wh-must").checked,
-      notify_session_start: document.getElementById("cl-wh-start").checked,
-    },
-  };
+  }, msg);
 }
 
-async function saveCloudSettings() {
+async function monitorPushNow() {
+  await saveAdvSettings("");
+  const res = await window.pywebview.api.monitor_push_now();
+  showToast(res && res.ok ? "脱敏加密进度已推送" : ("推送失败：" + (res ? res.error : "")));
+}
+
+async function exportMonitorViewer() {
+  await saveAdvSettings("");
+  const res = await window.pywebview.api.export_monitor_viewer();
+  showToast(res && res.ok ? "已导出 viewer.html 到数据目录" : ("导出失败：" + (res ? res.error : "")));
+}
+
+async function loadCatalogTopicsUI() {
+  if (!isDesktop || !window.pywebview.api.get_catalog_topics) return;
+  try {
+    const res = await window.pywebview.api.get_catalog_topics();
+    if (res && res.ok) {
+      catalogDataCache = res.catalog || {};
+      if (res.sources && res.sources.length) resourceSourcesList = res.sources;
+      renderCatalogTopics();
+    }
+  } catch (e) {}
+}
+
+function switchCatalogTab(tab) {
+  currentCatTab = tab;
+  document.querySelectorAll("[data-cattab]").forEach(b => b.classList.toggle("active", b.dataset.cattab === tab));
+  renderCatalogTopics();
+}
+
+function renderCatalogTopics() {
+  const box = document.getElementById("cl-topic-grid");
+  if (!box) return;
+  let items = [];
+  if (currentCatTab === "speaking_p2") items = catalogDataCache.speaking_p2_topics || [];
+  else if (currentCatTab === "speaking_p1") items = catalogDataCache.speaking_p1_topics || [];
+  else if (currentCatTab === "writing_t2") items = catalogDataCache.writing_t2_topics || [];
+  else items = [...(catalogDataCache.writing_t1_academic || []), ...(catalogDataCache.writing_t1_general || [])];
+  if (!items.length) {
+    box.innerHTML = `<span style="font-size:12px;color:var(--muted);">暂无条目，可点击右上角「更新公开题库索引」</span>`;
+    return;
+  }
+  box.innerHTML = items.map(t => `<button class="cl-topic" data-topic="${escHtml(t)}" onclick="sendTopicToAi(this.dataset.topic)">${escHtml(t)}</button>`).join("");
+}
+
+function sendTopicToAi(topic) {
+  const kind = currentCatTab.startsWith("speaking") ? "speaking" : "writing";
+  document.getElementById("acc-ai").open = true;
+  setAiKind(kind);
+  document.getElementById("ai-user-input").value = topic;
+  document.getElementById("acc-ai").scrollIntoView({ behavior: "smooth", block: "center" });
+  showToast("已填入 AI 助教，可直接点发给豆包 / DeepSeek");
+}
+
+async function searchIeltsResource(srcId) {
   if (!isDesktop) return;
-  const res = await window.pywebview.api.save_cloud_config(collectCloudPatch());
-  showToast(res && res.ok ? "联网扩展配置已保存到本地" : ("保存失败：" + (res ? res.error : "")));
+  const q = (document.getElementById("res-search-q").value.trim() || "真题解析");
+  const src = resourceSourcesList.find(s => s.id === srcId) || { url: "https://search.bilibili.com/all?keyword=雅思+{q}" };
+  const url = src.url.replace("{q}", encodeURIComponent(q));
+  await window.pywebview.api.open_external_url(url);
 }
 
 async function checkUpdateSilent() {
@@ -3722,7 +4411,7 @@ async function checkUpdateNow() {
     pill.style.display = "inline-flex";
     showToast(`发现新版本 ${res.latest_tag}，点击顶栏徽章查看`);
   } else if (res && res.ok) {
-    showToast(`当前已是最新版本 v${res.current_version || "2.4.0"}`);
+    showToast(`当前已是最新版本 v${res.current_version || "2.5.0"}`);
   } else {
     showToast("暂无法连接 GitHub（离线可正常使用）");
   }
@@ -3732,54 +4421,15 @@ async function openUpdateRelease() {
   if (isDesktop && latestReleaseUrl) await window.pywebview.api.open_external_url(latestReleaseUrl);
 }
 
-async function cloudBackupUpload() {
-  await saveCloudSettings();
-  const res = await window.pywebview.api.cloud_backup_upload();
-  if (res && res.ok) {
-    if (res.gist_id) document.getElementById("cl-bk-gid").value = res.gist_id;
-    showToast(`加密备份上传成功（${(res.bytes / 1024).toFixed(1)} KB）`);
-  } else {
-    showToast("上传失败：" + (res ? res.error : ""));
-  }
-}
-
-async function cloudBackupRestore() {
-  await saveCloudSettings();
-  const res = await window.pywebview.api.cloud_backup_restore();
-  if (res && res.ok) {
-    showToast("已恢复云端备份（原数据已留本地快照），正在刷新…");
-    setTimeout(() => location.reload(), 900);
-  } else {
-    showToast(res ? res.error : "恢复失败");
-  }
-}
-
-async function monitorPushNow() {
-  await saveCloudSettings();
-  const res = await window.pywebview.api.monitor_push_now();
-  showToast(res && res.ok ? "脱敏加密进度已推送" : ("推送失败：" + (res ? res.error : "")));
-}
-
-async function exportMonitorViewer() {
-  await saveCloudSettings();
-  const res = await window.pywebview.api.export_monitor_viewer();
-  showToast(res && res.ok ? "已导出 viewer.html 到数据目录" : ("导出失败：" + (res ? res.error : "")));
-}
-
-async function testWebhookNow() {
-  await saveCloudSettings();
-  const res = await window.pywebview.api.webhook_test();
-  showToast(res && res.ok ? "测试通知已发送" : ("发送失败：" + (res ? res.error : "")));
-}
-
 async function updateCatalogNow() {
   if (!isDesktop) return;
   const res = await window.pywebview.api.update_catalog();
   if (res && res.ok) {
-    document.getElementById("cl-cat-lbl").textContent = `题库包：已缓存 ${res.version}`;
-    showToast(`已更新题库包 ${res.version}（支持至 C${res.cambridge_max_book}）`);
+    document.getElementById("cl-cat-lbl").textContent = `已更新 ${res.version}`;
+    showToast(`已更新公开题库索引 ${res.version}（支持至 C${res.cambridge_max_book}）`);
+    await loadCatalogTopicsUI();
   } else {
-    showToast("更新失败：" + (res ? res.error : "离线沿用内置题库"));
+    showToast("更新失败：" + (res ? res.error : "离线沿用内置索引"));
   }
 }
 
@@ -3787,9 +4437,14 @@ if (window.pywebview) {
   bootstrap();
 } else {
   let started = false;
-  window.addEventListener("pywebviewready", () => { if (!started) { started = true; bootstrap(); } });
-  setTimeout(() => { if (!started && !window.pywebview) { started = true; bootstrap(); } }, 450);
+  let desktopBooted = false;
+  window.addEventListener("pywebviewready", () => {
+    if (!desktopBooted) { desktopBooted = true; started = true; bootstrap(); }
+  });
+  setTimeout(() => { if (!started && !window.pywebview) { started = true; bootstrap(); } }, 1200);
 }
+// Ensure guides are populated immediately even before desktop API responds
+try { selectAiProvider("deepseek", false); selectWhPlatform("dingtalk"); } catch (e) {}
 </script>
 </body>
 </html>

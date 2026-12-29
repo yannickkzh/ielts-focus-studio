@@ -1,10 +1,10 @@
 <div align="center">
   <img src="assets/icon.png" width="88" alt="IELTS Focus Studio Icon" />
   <h1>IELTS Focus Studio（雅思专注台）</h1>
-  <p>极简黑白 · 离线优先 · 专为 ADHD 备考人群设计的 Windows 雅思专注桌面工作台（通用公版 v2.4.0）</p>
+  <p>极简黑白 · 离线优先 · 专为 ADHD 备考人群设计的 Windows 雅思专注桌面工作台（通用公版 v2.5.0）</p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-111111?style=flat-square" />
-    <img src="https://img.shields.io/badge/Version-v2.4.0-111111?style=flat-square" />
+    <img src="https://img.shields.io/badge/Version-v2.5.0-111111?style=flat-square" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square" />
     <img src="https://img.shields.io/badge/Shell-pywebview%20(WebView2)-10B981?style=flat-square" />
     <img src="https://img.shields.io/badge/License-MIT-666668?style=flat-square" />
@@ -23,12 +23,12 @@
 - **全程零打字记录**：不靠复杂语法指令，鼠标点选科目、时长与对题数滑块即可 3 秒落分归档，并支持 **撤销**。
 - **离线优先、永不丢数据**：基于 `pywebview`（Windows 原生 Edge WebView2）套壳，数据实时原子写入本地 `ielts_memory.json` + `tracker.csv` + `backups/` 每日自动备份。
 - **人人可自定义（零预置私人数据）**：首次启动弹出 **30 秒初始化引导向导**，自由设定目标考试日期、考试类型（**学术类 A / 培训类 G**）、目标总分（**5.5–8.0**）、可选 **单科最低要求**、日常学习时长、换日时间（`00:00 / 02:00 / 04:00`）与起始四科水平。
-- **5 项可选联网扩展（v2.4.0 新增，默认全关、断网静默降级）**：在「数据与手册」页折叠卡片里按需开启：
-  1. **静默检查更新**（GitHub Releases API，顶栏安静徽章提示）；
-  2. **加密备份 / 多端同步**（AES-256-GCM 支持 WebDAV 坚果云或 GitHub 私有 Gist，可选关闭时同步）；
-  3. **伴读 / 伴侣监督看板推送**（脱敏加密 `status.enc.json` + 一键导出 `viewer.html`）；
-  4. **极简 Webhook 通知**（支持 Bark / Server酱 / 钉钉加签 / 飞书 / Telegram / Discord）；
-  5. **静态题库内容包订阅**（`catalog.json` 离线缓存，无需重打 `.exe` 即可更新题库与剑雅新书号）。
+- **极简国产友好联网小工具（v2.5.0 重构，全可选、默认离线）**：在「数据与手册」页拆成 4 张独立折叠卡片，点哪张开哪张，彻底去掉复杂的黑话堆砌：
+  1. **AI 助教（DeepSeek / 豆包火山方舟 / Kimi / 通义千问）**：支持 **免配置一键复制发网页版白嫖**，也支持 **直连 API** 在软件内生成今日作战清单、批改作文、生成口语素材（内置豆包 3 步连接教程）；
+  2. **云备份（百度网盘 / 夸克 / 阿里云盘 / OneDrive / 坚果云）**：首推 **本地网盘同步文件夹** 加密备份（零 API 零密钥，网盘客户端自动上传），坚果云 WebDAV 收进折叠进阶项；
+  3. **打卡提醒（钉钉 / 飞书 / 微信 Server酱 / Bark / Telegram / Discord）**：先点品牌按钮，只显示该品牌要填的 1–2 个框 + 30 秒图文步骤 + 一键发送测试；
+  4. **雅思题库搜索与公开话题索引**：关键词一键直达 B站精听、知乎、小红书、IELTS Liz / Simon 与雅思官方样例（不含版权原题），内置公开口语/写作母题，点一下直接送给 AI 助教；
+  5. **进阶选项（默认收起）**：保留 GitHub 私有 Gist、伴读/伴侣监督网页推送（AES-256-GCM 脱敏加密 + `viewer.html`）与静默更新检查。
 - **纯离线智能排课引擎（v2.3.0 新增，零 AI / 零联网）**：根据引导填写的四科水平、目标分、考试类型（A/G 类）、剩余阶段与今日可用时长，自动生成分档分阶段的每日作战清单与剑桥真题游标；支持一键 **「60m 低电量保底」**，同时不覆盖手动/AI 写入的任务。
 - **可联动 AI 助手的本地任务表**：如果使用本地 AI 工具，只需编辑 `daily_plan.json`，桌面端每 3 秒自动热刷新「今日作战清单」；完成计时后自动打勾回写。
 
@@ -67,18 +67,18 @@
 
 ### 方式一：下载免安装单文件版 / 便携版（推荐）
 
-前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.4.0`：
+前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.5.0`：
 
 | 文件 | 适用场景 | 数据存储位置（自动识别） |
 | --- | --- | --- |
-| `IELTS-Focus-Studio-v2.4.0.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
-| `IELTS-Focus-Studio-v2.4.0-Portable.zip` | 绿色便携包（含 `IELTS-Focus-Studio.exe` + 空 `portable.mode` + `README.md` + `LICENSE`，解压双击即用） | 同级 `.\data\` |
+| `IELTS-Focus-Studio-v2.5.0.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
+| `IELTS-Focus-Studio-v2.5.0-Portable.zip` | 绿色便携包（含 `IELTS-Focus-Studio.exe` + 空 `portable.mode` + `README.md` + `LICENSE`，解压双击即用） | 同级 `.\data\` |
 
 > **自动双模式存储规则**：程序启动时会自动检测同级目录是否存在 `portable.mode` 文件或 `data\` 文件夹。存在即进入**便携模式**写入 `.\data\`；否则进入**标准模式**写入 `%LOCALAPPDATA%\IELTSFocusStudio\`。在软件「数据与手册」页可随时点击 **「打开目录」** 查看文件。
 
 #### Windows SmartScreen 提示说明
 由于开源单文件 `.exe` 未购买商业代码签名证书，Windows Defender / SmartScreen 首次运行时可能弹出蓝框提示“Windows 已保护你的电脑”：
-1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.4.0.exe -Algorithm SHA256`）；
+1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.5.0.exe -Algorithm SHA256`）；
 2. 确认无误后，点击 **「更多信息」→「仍要运行」** 即可。
 
 ### 方式二：从源码运行（开发者推荐）
