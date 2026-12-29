@@ -1496,7 +1496,7 @@
               </select>
             </div>
           </div>
-          <div class="form-3" style="margin-bottom:10px;">
+          <div class="form-2" style="margin-bottom:10px;">
             <div>
               <label class="fld">单科最低要求</label>
               <select id="cfg-min-band">
@@ -1515,21 +1515,7 @@
                 <option value="4" selected>04:00（熬夜友好）</option>
               </select>
             </div>
-            <div>
-              <label class="fld">起始剑雅册号</label>
-              <select id="cfg-book">
-                <option value="10">C10</option>
-                <option value="11">C11</option>
-                <option value="12">C12</option>
-                <option value="13">C13</option>
-                <option value="14">C14</option>
-                <option value="15" selected>C15</option>
-                <option value="16">C16</option>
-                <option value="17">C17</option>
-                <option value="18">C18</option>
-                <option value="19">C19</option>
-              </select>
-            </div>
+            <input type="hidden" id="cfg-book" value="15" />
           </div>
           <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
             <button class="btn primary sm" style="height:34px;padding:0 18px;" onclick="saveGoalSettings()">保存设置</button>
@@ -2009,7 +1995,7 @@
           </select>
         </div>
       </div>
-      <div class="form-3" style="margin-bottom:12px;">
+      <div class="form-2" style="margin-bottom:12px;">
         <div><label class="fld">日常学习 (h/天)</label><input type="number" id="ob-hours" min="1" max="12" step="0.5" value="4.0" /></div>
         <div><label class="fld">每日换日时间</label>
           <select id="ob-cutoff">
@@ -2018,18 +2004,7 @@
             <option value="4" selected>04:00</option>
           </select>
         </div>
-        <div><label class="fld">起始剑雅册号</label>
-          <select id="ob-book">
-            <option value="10">C10</option>
-            <option value="12">C12</option>
-            <option value="14">C14</option>
-            <option value="15" selected>C15</option>
-            <option value="16">C16</option>
-            <option value="17">C17</option>
-            <option value="18">C18</option>
-            <option value="19">C19</option>
-          </select>
-        </div>
+        <input type="hidden" id="ob-book" value="15" />
       </div>
       <label class="fld" style="margin-bottom:6px;">当前四科水平估算（用于统计模型起跑线）</label>
       <div class="form-4" style="margin-bottom:14px;">

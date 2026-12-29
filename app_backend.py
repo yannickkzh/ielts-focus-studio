@@ -83,9 +83,9 @@ def resolve_app_dir() -> str:
 
 
 def resolve_resource_path(app_dir: str, filename: str) -> str:
-    """Resolve read-only bundled assets from base dir, PyInstaller _MEIPASS, then app_dir."""
+    """Resolve assets with external hot-override priority: exe dir -> data dir -> PyInstaller _MEIPASS."""
     base = _get_base_dir()
-    for d in (base, getattr(sys, "_MEIPASS", None), app_dir):
+    for d in (base, app_dir, getattr(sys, "_MEIPASS", None)):
         if d:
             cand = os.path.join(d, filename)
             if os.path.exists(cand):
