@@ -187,6 +187,10 @@ class DesktopAPI:
         self.backups_dir = os.path.join(self.app_dir, "backups")
         self.prob_model_path = resolve_resource_path(self.app_dir, "probability_model.py")
         self.plan_gen_path = resolve_resource_path(self.app_dir, "plan_generator.py")
+        self.cloud_sync_path = resolve_resource_path(self.app_dir, "cloud_sync.py")
+        self.bundled_catalog_path = resolve_resource_path(self.app_dir, "catalog.json")
+        self.cloud_cfg_path = os.path.join(self.app_dir, "cloud_config.local.json")
+        self.catalog_cache_path = os.path.join(self.app_dir, "catalog_cache.json")
         self.html_path = resolve_resource_path(self.app_dir, "ielts_focus_studio.html")
         self.icon_path = resolve_resource_path(self.app_dir, "app_icon.ico")
         self.vbs_path = os.path.join(_get_base_dir(), "launch_app.vbs")
@@ -209,6 +213,8 @@ class DesktopAPI:
         self._last_undo: Optional[Dict[str, Any]] = None
         self._prob_module = None
         self._plan_module = None
+        self._cloud_module = None
+        self._last_sent_must_clear = ""
         self._ensure_memory_initialized()
 
     def _write_tracker_header_only(self) -> None:
@@ -1239,7 +1245,10 @@ class DesktopAPI:
                 self._write_state_unlocked(state, force_backup=False)
                 return {"ok": True, "active_timer": None}
             self._timer_running = bool(timer_state.get("running", False))
+            was_running = False
             state = self._read_state_unlocked()
+            prev_at = state.get("active_timer") or {}
+            was_running = bool(prev_at.get("running", False))
             cutoff = self._get_cutoff_hour(state)
             clean = {
                 "running": self._timer_running,
@@ -1255,6 +1264,10 @@ class DesktopAPI:
             }
             state["active_timer"] = clean
             self._write_state_unlocked(state, force_backup=False)
+            if self._timer_running and not was_running:
+                sk_lbl = {"L": "听力", "R": "阅读", "W": "写作", "S": "口语", "V": "背词", "T": "其他"}.get(clean["skill"], clean["skill"])
+                mins = max(1, int(round(clean["total_sec"] / 60)))
+                self._async_webhook("notify_session_start", f"开始专注：{sk_lbl}", f"{mins} 分钟" + (f" · {clean['task_title']}" if clean.get("task_title") else ""))
             return {"ok": True, "active_timer": clean}
 
     def clear_active_timer(self) -> Dict[str, Any]:
@@ -1364,6 +1377,8 @@ class DesktopAPI:
             doc.setdefault("plans", {})[ds] = clean_tasks
             doc.setdefault("day_sources", {})[ds] = "manual"
             self._write_daily_plan_doc_unlocked(doc)
+            self._check_must_clear_webhook_unlocked(ds, clean_tasks)
+            self._async_monitor_push()
             return {"ok": True, "date": ds, "tasks": clean_tasks, "mtime": self._get_daily_plan_mtime()}
 
     def _load_plan_module(self):
@@ -1375,6 +1390,11 @@ class DesktopAPI:
         mod = importlib.util.module_from_spec(spec)
         sys.modules["plan_generator_live"] = mod
         spec.loader.exec_module(mod)
+        # Prefer cached online catalog.json; fallback to bundled catalog.json
+        for cpath in (self.catalog_cache_path, self.bundled_catalog_path):
+            if cpath and os.path.exists(cpath) and hasattr(mod, "apply_catalog_cache"):
+                mod.apply_catalog_cache(cpath)
+                break
         self._plan_module = mod
         return mod
 
@@ -1778,9 +1798,16 @@ class DesktopAPI:
             csv_synced = self._upsert_tracker_row_unlocked(date_str, csv_patch) if csv_patch else False
             self._write_state_unlocked(state, force_backup=True)
 
+            summary_txt = " · ".join(summary_parts) if summary_parts else "已记录"
+            self._async_webhook("notify_session_done", "完成专注记录", summary_txt)
+            if completed_task_id:
+                cur_tasks = self._read_daily_plan_unlocked(date_str)
+                self._check_must_clear_webhook_unlocked(date_str, cur_tasks)
+                self._async_monitor_push()
+
             return {
                 "ok": True,
-                "summary": " · ".join(summary_parts) if summary_parts else "已记录",
+                "summary": summary_txt,
                 "csv_synced": csv_synced,
                 "can_undo": True,
                 "state": state,
@@ -2054,6 +2081,209 @@ class DesktopAPI:
         try:
             os.startfile(target)
             return {"ok": True, "path": target}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    # ------------------------------------------------------------------
+    # Optional Lightweight Online Extensions (v2.4.0, offline-first)
+    # ------------------------------------------------------------------
+    def _load_cloud_module(self):
+        if self._cloud_module is not None:
+            return self._cloud_module
+        if not os.path.exists(self.cloud_sync_path):
+            raise FileNotFoundError(f"找不到联网扩展模块: {self.cloud_sync_path}")
+        spec = importlib.util.spec_from_file_location("cloud_sync_live", self.cloud_sync_path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["cloud_sync_live"] = mod
+        spec.loader.exec_module(mod)
+        self._cloud_module = mod
+        return mod
+
+    def _check_must_clear_webhook_unlocked(self, date_str: str, tasks: List[Dict[str, Any]]) -> None:
+        must = [t for t in (tasks or []) if (t.get("priority") or "must") == "must"]
+        if must and all(bool(t.get("done")) for t in must) and self._last_sent_must_clear != date_str:
+            self._last_sent_must_clear = date_str
+            done_cnt = sum(1 for t in tasks if t.get("done"))
+            self._async_webhook("notify_must_clear", "今日保底全部通关！", f"保底 {len(must)}/{len(must)} · 总进度 {done_cnt}/{len(tasks)}")
+
+    def _async_webhook(self, flag_key: str, title: str, body: str) -> None:
+        def _worker():
+            try:
+                cs = self._load_cloud_module()
+                cfg = cs.load_cloud_config(self.cloud_cfg_path)
+                wh = cfg.get("webhook") or {}
+                if wh.get("enabled") and wh.get(flag_key) and wh.get("url"):
+                    cs.send_webhook(wh, title, body)
+            except Exception:
+                pass
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _async_monitor_push(self) -> None:
+        def _worker():
+            try:
+                cs = self._load_cloud_module()
+                cfg = cs.load_cloud_config(self.cloud_cfg_path)
+                mon = cfg.get("monitor") or {}
+                if mon.get("enabled") and mon.get("auto_push") and mon.get("passcode"):
+                    self.monitor_push_now()
+            except Exception:
+                pass
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def check_for_update(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            if not cfg.get("check_updates", True):
+                return {"ok": True, "has_update": False, "disabled": True, "current_version": cs.APP_VERSION}
+            return cs.check_latest_release(current_version=cs.APP_VERSION, timeout=3)
+        except Exception:
+            return {"ok": False, "has_update": False}
+
+    def open_external_url(self, url: str) -> Dict[str, Any]:
+        target = str(url or "").strip()
+        if not target.startswith("https://"):
+            return {"ok": False, "error": "仅允许打开 HTTPS 链接"}
+        try:
+            import webbrowser
+            webbrowser.open(target)
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def get_cloud_config(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            return {"ok": True, "config": cfg, "version": cs.APP_VERSION, "has_catalog_cache": os.path.exists(self.catalog_cache_path)}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def save_cloud_config(self, patch: Dict[str, Any]) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.save_cloud_config(self.cloud_cfg_path, patch if isinstance(patch, dict) else {})
+            return {"ok": True, "config": cfg}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def _collect_backup_files_unlocked(self) -> Dict[str, str]:
+        files_map: Dict[str, str] = {}
+        for name, fp in (
+            ("ielts_memory.json", self.memory_path),
+            ("tracker.csv", self.tracker_path),
+            ("daily_plan.json", self.daily_plan_path),
+        ):
+            if os.path.exists(fp):
+                with open(fp, "r", encoding="utf-8") as f:
+                    files_map[name] = f.read()
+        return files_map
+
+    def cloud_backup_upload(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            bk = cfg.get("backup") or {}
+            with self._lock:
+                files_map = self._collect_backup_files_unlocked()
+            res = cs.upload_encrypted_backup(bk, files_map)
+            if res.get("ok") and res.get("gist_id") and not bk.get("gist_id"):
+                cs.save_cloud_config(self.cloud_cfg_path, {"backup": {"gist_id": res["gist_id"]}})
+            return res
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def cloud_backup_restore(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            res = cs.download_encrypted_backup(cfg.get("backup") or {})
+            if not res.get("ok"):
+                return res
+            files = (res.get("bundle") or {}).get("files") or {}
+            if not isinstance(files, dict) or not files:
+                return {"ok": False, "error": "云端备份内容为空"}
+            with self._lock:
+                # Snapshot local state before restoring
+                self.create_backup_now()
+                mapping = {
+                    "ielts_memory.json": self.memory_path,
+                    "tracker.csv": self.tracker_path,
+                    "daily_plan.json": self.daily_plan_path,
+                }
+                restored = []
+                for name, target in mapping.items():
+                    if name in files and isinstance(files[name], str):
+                        tmp = target + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            f.write(files[name])
+                        os.replace(tmp, target)
+                        restored.append(name)
+            return {"ok": True, "restored": restored, "exported_at": (res.get("bundle") or {}).get("exported_at", "")}
+        except Exception as exc:
+            return {"ok": False, "error": f"恢复失败（请核对口令与配置）：{exc}"}
+
+    def maybe_sync_on_close(self) -> None:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            bk = cfg.get("backup") or {}
+            if bk.get("enabled") and bk.get("sync_on_close") and bk.get("passcode"):
+                self.cloud_backup_upload()
+        except Exception:
+            pass
+
+    def monitor_push_now(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            with self._lock:
+                state = self._read_state_unlocked()
+                cutoff = self._get_cutoff_hour(state)
+                study_date = current_study_date(cutoff_hour=cutoff).isoformat()
+                doc = self._read_daily_plan_doc_unlocked()
+            snap = cs.build_sanitized_monitor_snapshot(study_date, doc.get("plans") or {}, cutoff_hour=cutoff)
+            return cs.push_monitor_snapshot(cfg.get("monitor") or {}, snap)
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def export_monitor_viewer(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            repo = str((cfg.get("monitor") or {}).get("github_repo") or "")
+            out_path = os.path.join(self.app_dir, "viewer.html")
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(cs.build_viewer_html(repo))
+            return {"ok": True, "path": out_path}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def webhook_test(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            return cs.send_webhook(cfg.get("webhook") or {}, "IELTS Focus Studio 通知测试", "Webhook 连接成功！")
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def update_catalog(self) -> Dict[str, Any]:
+        try:
+            cs = self._load_cloud_module()
+            cfg = cs.load_cloud_config(self.cloud_cfg_path)
+            url = str((cfg.get("catalog") or {}).get("url") or cs.DEFAULT_CATALOG_URL)
+            res = cs.fetch_catalog(url, self.catalog_cache_path, timeout=6)
+            if res.get("ok"):
+                cs.save_cloud_config(self.cloud_cfg_path, {
+                    "catalog": {
+                        "url": url,
+                        "last_checked": dt.datetime.now().isoformat(timespec="seconds"),
+                        "cached_version": res.get("version", ""),
+                    }
+                })
+                # Force reload plan_generator with fresh catalog cache
+                self._plan_module = None
+            return res
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 

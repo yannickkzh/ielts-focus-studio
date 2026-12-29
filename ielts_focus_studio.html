@@ -1051,6 +1051,7 @@
         <span class="status-dot" id="sync-dot"></span>
         <span id="top-prob-text">胜率 --%</span>
       </div>
+      <button class="icon-btn" id="btn-update-pill" style="display:none;border-color:var(--dot-ok);color:var(--dot-ok);" onclick="openUpdateRelease()" title="打开 GitHub Release 页面">发现新版</button>
       <button class="icon-btn" id="btn-mini" onclick="enterMiniMode()" title="缩小为 380×76 置顶悬浮条">迷你模式</button>
       <button class="icon-btn" id="btn-pin" onclick="toggleAlwaysOnTop()" title="窗口置顶">置顶</button>
       <button class="icon-btn icon-only" id="btn-theme" onclick="toggleTheme()" title="切换纯白 / 炭黑主题">☾</button>
@@ -1455,6 +1456,114 @@
           <h2><span>最近备份（backups/）</span></h2>
           <div id="backups-list" style="max-height:170px;overflow-y:auto;"></div>
         </div>
+      </div>
+
+      <!-- Optional Offline-First Online Extensions (collapsed by default) -->
+      <div class="card" style="margin-top:14px;">
+        <details id="cloud-details">
+          <summary style="cursor:pointer;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;list-style:none;">
+            <span>可选联网扩展（默认离线 · 断网静默降级）</span>
+            <span style="font-size:11.5px;font-weight:500;color:var(--muted);" id="cloud-ver-tag">v2.4.0 · 点击展开</span>
+          </summary>
+          <div style="margin-top:14px;display:grid;gap:14px;">
+            <!-- 1. Update check & 5. Content pack catalog -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <label class="toggle-line"><span>启动时静默检查新版本</span><input type="checkbox" id="cl-upd-en" checked /></label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:11.5px;color:var(--muted);" id="cl-cat-lbl">题库包：内置离线</span>
+                <button class="btn sm" onclick="checkUpdateNow()">检查更新</button>
+                <button class="btn sm" onclick="updateCatalogNow()">检查题库更新</button>
+              </div>
+            </div>
+
+            <!-- 2. Encrypted Backup (WebDAV / GitHub Gist) -->
+            <div style="padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <b style="font-size:13px;">加密备份 / 多端同步（AES-256-GCM）</b>
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <label class="toggle-line"><span>关闭时同步</span><input type="checkbox" id="cl-bk-close" /></label>
+                  <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-bk-en" /></label>
+                </div>
+              </div>
+              <div class="form-3" style="margin-bottom:8px;">
+                <div><label class="fld">方式</label>
+                  <select id="cl-bk-prov" onchange="toggleCloudProviders()">
+                    <option value="webdav">WebDAV（坚果云等）</option>
+                    <option value="gist">GitHub 私有 Gist</option>
+                  </select>
+                </div>
+                <div><label class="fld">加密口令（≥4位）</label><input type="password" id="cl-bk-pass" placeholder="仅存本机，云端存密文" /></div>
+                <div style="display:flex;align-items:end;gap:6px;">
+                  <button class="btn primary sm" style="flex:1;height:36px;" onclick="cloudBackupUpload()">上传备份</button>
+                  <button class="btn sm" style="flex:1;height:36px;" onclick="cloudBackupRestore()">拉取恢复</button>
+                </div>
+              </div>
+              <div id="cl-bk-webdav-fields" class="form-3">
+                <div><label class="fld">WebDAV URL</label><input type="text" id="cl-bk-wurl" placeholder="https://dav.jianguoyun.com/dav/..." /></div>
+                <div><label class="fld">账号</label><input type="text" id="cl-bk-wuser" /></div>
+                <div><label class="fld">应用密码</label><input type="password" id="cl-bk-wpass" /></div>
+              </div>
+              <div id="cl-bk-gist-fields" class="form-2" style="display:none;">
+                <div><label class="fld">GitHub Token（gist 权限）</label><input type="password" id="cl-bk-gtok" /></div>
+                <div><label class="fld">Gist ID（留空自动新建私有 Gist）</label><input type="text" id="cl-bk-gid" /></div>
+              </div>
+            </div>
+
+            <!-- 3. Optional Partner Monitor -->
+            <div style="padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <b style="font-size:13px;">伴读 / 伴侣监督看板推送（脱敏加密）</b>
+                <div style="display:flex;gap:12px;align-items:center;">
+                  <label class="toggle-line"><span>变更自动推</span><input type="checkbox" id="cl-mon-auto" checked /></label>
+                  <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-mon-en" /></label>
+                </div>
+              </div>
+              <div class="form-3" style="margin-bottom:8px;">
+                <div><label class="fld">方式</label>
+                  <select id="cl-mon-prov" onchange="toggleCloudProviders()">
+                    <option value="github">GitHub 仓库</option>
+                    <option value="webdav">WebDAV</option>
+                  </select>
+                </div>
+                <div><label class="fld">看板访问口令</label><input type="password" id="cl-mon-pass" placeholder="发给对方解锁用" /></div>
+                <div style="display:flex;align-items:end;gap:6px;">
+                  <button class="btn sm" style="flex:1;height:36px;" onclick="monitorPushNow()">立即推送</button>
+                  <button class="btn sm" style="flex:1;height:36px;" onclick="exportMonitorViewer()">导出 viewer.html</button>
+                </div>
+              </div>
+              <div id="cl-mon-gh-fields" class="form-2">
+                <div><label class="fld">仓库（owner/repo）</label><input type="text" id="cl-mon-repo" placeholder="user/my-checkin" /></div>
+                <div><label class="fld">GitHub Token（repo 权限）</label><input type="password" id="cl-mon-tok" /></div>
+              </div>
+              <div id="cl-mon-wd-fields" class="form-3" style="display:none;">
+                <div><label class="fld">WebDAV URL</label><input type="text" id="cl-mon-wurl" /></div>
+                <div><label class="fld">账号</label><input type="text" id="cl-mon-wuser" /></div>
+                <div><label class="fld">密码</label><input type="password" id="cl-mon-wpass" /></div>
+              </div>
+            </div>
+
+            <!-- 4. Minimal Webhook Notifier -->
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <b style="font-size:13px;">Webhook 完成通知（Bark / Server酱 / 钉钉 / 飞书 / TG / Discord）</b>
+                <label class="toggle-line"><span>启用</span><input type="checkbox" id="cl-wh-en" /></label>
+              </div>
+              <div class="form-3" style="margin-bottom:8px;">
+                <div><label class="fld">Webhook URL</label><input type="text" id="cl-wh-url" placeholder="https://..." /></div>
+                <div><label class="fld">加签/Token/TG chat_id（选填）</label><input type="password" id="cl-wh-sec" /></div>
+                <div style="display:flex;align-items:end;gap:6px;">
+                  <button class="btn sm" style="flex:1;height:36px;" onclick="testWebhookNow()">发送测试</button>
+                  <button class="btn primary sm" style="flex:1;height:36px;" onclick="saveCloudSettings()">保存联网配置</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
+                <label class="toggle-line"><span>计时/记录完成通知</span><input type="checkbox" id="cl-wh-done" checked /></label>
+                <label class="toggle-line"><span>保底通关通知</span><input type="checkbox" id="cl-wh-must" checked /></label>
+                <label class="toggle-line"><span>开始专注通知（可选）</span><input type="checkbox" id="cl-wh-start" /></label>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
   </main>
@@ -3336,6 +3445,8 @@ async function bootstrap() {
           }
         }
         startDailyPlanPolling();
+        loadCloudSettingsUI();
+        setTimeout(() => checkUpdateSilent(), 1200);
       }
     } catch (e) {
       document.getElementById("sync-dot").style.background = "var(--dot-err)";
@@ -3489,6 +3600,187 @@ async function saveGoalSettings() {
   previewMock();
   renderAll();
   showToast(`已保存：${newType === "general" ? "G类" : "A类"} · 目标 ${newBand.toFixed(1)}（总和≥${newSum.toFixed(1)}${newMin > 0 ? `，单科≥${newMin.toFixed(1)}` : ""}）· 换日 0${cutoff}:00`);
+}
+
+// ============================================================
+// Optional Offline-First Online Extensions (v2.4.0)
+// ============================================================
+let latestReleaseUrl = "";
+
+function toggleCloudProviders() {
+  const bkP = document.getElementById("cl-bk-prov").value;
+  document.getElementById("cl-bk-webdav-fields").style.display = bkP === "webdav" ? "grid" : "none";
+  document.getElementById("cl-bk-gist-fields").style.display = bkP === "gist" ? "grid" : "none";
+  const mP = document.getElementById("cl-mon-prov").value;
+  document.getElementById("cl-mon-gh-fields").style.display = mP === "github" ? "grid" : "none";
+  document.getElementById("cl-mon-wd-fields").style.display = mP === "webdav" ? "grid" : "none";
+}
+
+async function loadCloudSettingsUI() {
+  if (!isDesktop || !window.pywebview.api.get_cloud_config) return;
+  try {
+    const res = await window.pywebview.api.get_cloud_config();
+    if (!res || !res.ok) return;
+    const c = res.config || {};
+    document.getElementById("cloud-ver-tag").textContent = `v${res.version || "2.4.0"} · 点击展开`;
+    document.getElementById("cl-upd-en").checked = c.check_updates !== false;
+    const bk = c.backup || {};
+    document.getElementById("cl-bk-en").checked = Boolean(bk.enabled);
+    document.getElementById("cl-bk-close").checked = Boolean(bk.sync_on_close);
+    document.getElementById("cl-bk-prov").value = bk.provider || "webdav";
+    document.getElementById("cl-bk-pass").value = bk.passcode || "";
+    document.getElementById("cl-bk-wurl").value = bk.webdav_url || "";
+    document.getElementById("cl-bk-wuser").value = bk.webdav_user || "";
+    document.getElementById("cl-bk-wpass").value = bk.webdav_password || "";
+    document.getElementById("cl-bk-gtok").value = bk.github_token || "";
+    document.getElementById("cl-bk-gid").value = bk.gist_id || "";
+    const mon = c.monitor || {};
+    document.getElementById("cl-mon-en").checked = Boolean(mon.enabled);
+    document.getElementById("cl-mon-auto").checked = mon.auto_push !== false;
+    document.getElementById("cl-mon-prov").value = mon.provider || "github";
+    document.getElementById("cl-mon-pass").value = mon.passcode || "";
+    document.getElementById("cl-mon-repo").value = mon.github_repo || "";
+    document.getElementById("cl-mon-tok").value = mon.github_token || "";
+    document.getElementById("cl-mon-wurl").value = mon.webdav_url || "";
+    document.getElementById("cl-mon-wuser").value = mon.webdav_user || "";
+    document.getElementById("cl-mon-wpass").value = mon.webdav_password || "";
+    const wh = c.webhook || {};
+    document.getElementById("cl-wh-en").checked = Boolean(wh.enabled);
+    document.getElementById("cl-wh-url").value = wh.url || "";
+    document.getElementById("cl-wh-sec").value = wh.secret || "";
+    document.getElementById("cl-wh-done").checked = wh.notify_session_done !== false;
+    document.getElementById("cl-wh-must").checked = wh.notify_must_clear !== false;
+    document.getElementById("cl-wh-start").checked = Boolean(wh.notify_session_start);
+    const cat = c.catalog || {};
+    document.getElementById("cl-cat-lbl").textContent = cat.cached_version ? `题库包：已缓存 ${cat.cached_version}` : "题库包：内置离线";
+    toggleCloudProviders();
+  } catch (e) {}
+}
+
+function collectCloudPatch() {
+  return {
+    check_updates: document.getElementById("cl-upd-en").checked,
+    backup: {
+      enabled: document.getElementById("cl-bk-en").checked,
+      sync_on_close: document.getElementById("cl-bk-close").checked,
+      provider: document.getElementById("cl-bk-prov").value,
+      passcode: document.getElementById("cl-bk-pass").value.trim(),
+      webdav_url: document.getElementById("cl-bk-wurl").value.trim(),
+      webdav_user: document.getElementById("cl-bk-wuser").value.trim(),
+      webdav_password: document.getElementById("cl-bk-wpass").value,
+      github_token: document.getElementById("cl-bk-gtok").value.trim(),
+      gist_id: document.getElementById("cl-bk-gid").value.trim(),
+    },
+    monitor: {
+      enabled: document.getElementById("cl-mon-en").checked,
+      auto_push: document.getElementById("cl-mon-auto").checked,
+      provider: document.getElementById("cl-mon-prov").value,
+      passcode: document.getElementById("cl-mon-pass").value.trim(),
+      github_repo: document.getElementById("cl-mon-repo").value.trim(),
+      github_token: document.getElementById("cl-mon-tok").value.trim(),
+      webdav_url: document.getElementById("cl-mon-wurl").value.trim(),
+      webdav_user: document.getElementById("cl-mon-wuser").value.trim(),
+      webdav_password: document.getElementById("cl-mon-wpass").value,
+    },
+    webhook: {
+      enabled: document.getElementById("cl-wh-en").checked,
+      url: document.getElementById("cl-wh-url").value.trim(),
+      secret: document.getElementById("cl-wh-sec").value.trim(),
+      notify_session_done: document.getElementById("cl-wh-done").checked,
+      notify_must_clear: document.getElementById("cl-wh-must").checked,
+      notify_session_start: document.getElementById("cl-wh-start").checked,
+    },
+  };
+}
+
+async function saveCloudSettings() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.save_cloud_config(collectCloudPatch());
+  showToast(res && res.ok ? "联网扩展配置已保存到本地" : ("保存失败：" + (res ? res.error : "")));
+}
+
+async function checkUpdateSilent() {
+  if (!isDesktop || !window.pywebview.api.check_for_update) return;
+  try {
+    const res = await window.pywebview.api.check_for_update();
+    if (res && res.ok && res.has_update && res.latest_tag) {
+      latestReleaseUrl = res.release_url || "";
+      const pill = document.getElementById("btn-update-pill");
+      pill.textContent = `发现 ${res.latest_tag}`;
+      pill.style.display = "inline-flex";
+    }
+  } catch (e) {}
+}
+
+async function checkUpdateNow() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.check_for_update();
+  if (res && res.has_update) {
+    latestReleaseUrl = res.release_url || "";
+    const pill = document.getElementById("btn-update-pill");
+    pill.textContent = `发现 ${res.latest_tag}`;
+    pill.style.display = "inline-flex";
+    showToast(`发现新版本 ${res.latest_tag}，点击顶栏徽章查看`);
+  } else if (res && res.ok) {
+    showToast(`当前已是最新版本 v${res.current_version || "2.4.0"}`);
+  } else {
+    showToast("暂无法连接 GitHub（离线可正常使用）");
+  }
+}
+
+async function openUpdateRelease() {
+  if (isDesktop && latestReleaseUrl) await window.pywebview.api.open_external_url(latestReleaseUrl);
+}
+
+async function cloudBackupUpload() {
+  await saveCloudSettings();
+  const res = await window.pywebview.api.cloud_backup_upload();
+  if (res && res.ok) {
+    if (res.gist_id) document.getElementById("cl-bk-gid").value = res.gist_id;
+    showToast(`加密备份上传成功（${(res.bytes / 1024).toFixed(1)} KB）`);
+  } else {
+    showToast("上传失败：" + (res ? res.error : ""));
+  }
+}
+
+async function cloudBackupRestore() {
+  await saveCloudSettings();
+  const res = await window.pywebview.api.cloud_backup_restore();
+  if (res && res.ok) {
+    showToast("已恢复云端备份（原数据已留本地快照），正在刷新…");
+    setTimeout(() => location.reload(), 900);
+  } else {
+    showToast(res ? res.error : "恢复失败");
+  }
+}
+
+async function monitorPushNow() {
+  await saveCloudSettings();
+  const res = await window.pywebview.api.monitor_push_now();
+  showToast(res && res.ok ? "脱敏加密进度已推送" : ("推送失败：" + (res ? res.error : "")));
+}
+
+async function exportMonitorViewer() {
+  await saveCloudSettings();
+  const res = await window.pywebview.api.export_monitor_viewer();
+  showToast(res && res.ok ? "已导出 viewer.html 到数据目录" : ("导出失败：" + (res ? res.error : "")));
+}
+
+async function testWebhookNow() {
+  await saveCloudSettings();
+  const res = await window.pywebview.api.webhook_test();
+  showToast(res && res.ok ? "测试通知已发送" : ("发送失败：" + (res ? res.error : "")));
+}
+
+async function updateCatalogNow() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.update_catalog();
+  if (res && res.ok) {
+    document.getElementById("cl-cat-lbl").textContent = `题库包：已缓存 ${res.version}`;
+    showToast(`已更新题库包 ${res.version}（支持至 C${res.cambridge_max_book}）`);
+  } else {
+    showToast("更新失败：" + (res ? res.error : "离线沿用内置题库"));
+  }
 }
 
 if (window.pywebview) {

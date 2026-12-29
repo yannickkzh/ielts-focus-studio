@@ -153,6 +153,10 @@ def create_and_run():
                         pass
             except Exception as exc:
                 log_error(app_dir, f"[on_closing] {exc}")
+            try:
+                api.maybe_sync_on_close()
+            except Exception as exc:
+                log_error(app_dir, f"[sync_on_close] {exc}")
             return True
 
         window.events.closing += on_closing

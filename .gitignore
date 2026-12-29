@@ -8,6 +8,9 @@ daily_plan.json.tmp
 backups/
 data/
 portable.mode
+cloud_config.local.json
+catalog_cache.json
+viewer.html
 app.log
 simulation_results.json
 

@@ -17,12 +17,41 @@ from __future__ import annotations
 import collections
 import csv
 import datetime as dt
+import json
 import os
 from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_START_BOOK = 15
 MAX_BOOK = 19
 MIN_BOOK = 10
+
+
+def apply_catalog_cache(cache_path: str) -> bool:
+    """Optionally merge a cached static `catalog.json` into in-memory topic lists (offline-safe)."""
+    global MAX_BOOK, SPEAKING_TOPICS_P1, SPEAKING_TOPICS_P2, WRITING_T2_TOPICS, WRITING_T1_ACADEMIC, WRITING_T1_GENERAL
+    if not cache_path or not os.path.exists(cache_path):
+        return False
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return False
+        mb = int(data.get("cambridge_max_book") or 0)
+        if 15 <= mb <= 30:
+            MAX_BOOK = mb
+        for key, gname in (
+            ("speaking_p1_topics", "SPEAKING_TOPICS_P1"),
+            ("speaking_p2_topics", "SPEAKING_TOPICS_P2"),
+            ("writing_t2_topics", "WRITING_T2_TOPICS"),
+            ("writing_t1_academic", "WRITING_T1_ACADEMIC"),
+            ("writing_t1_general", "WRITING_T1_GENERAL"),
+        ):
+            vals = data.get(key)
+            if isinstance(vals, list) and len(vals) >= 3:
+                globals()[gname] = [str(x).strip() for x in vals if str(x).strip()]
+        return True
+    except Exception:
+        return False
 
 TIER_LABEL = {
     "foundation": "筑基档（稳基础提底线）",
