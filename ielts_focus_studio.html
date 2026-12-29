@@ -577,6 +577,51 @@
   }
   .plan-filter-btn:hover { border-color: var(--border-strong); color: var(--text); }
   .plan-filter-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .auto-plan-wrap { position: relative; display: inline-block; }
+  .auto-plan-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: 224px;
+    background: var(--card-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 8px;
+    z-index: 40;
+  }
+  .auto-plan-menu.open { display: block; }
+  .auto-plan-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: block;
+  }
+  .auto-plan-item:hover { background: var(--hover); }
+  .auto-plan-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .auto-plan-row input {
+    width: 58px !important;
+    height: 25px !important;
+    font-size: 11.5px !important;
+    padding: 0 5px !important;
+    text-align: center;
+  }
   .slot-group { margin-bottom: 6px; }
   .slot-group:last-child { margin-bottom: 0; }
   .slot-label {
@@ -1107,6 +1152,19 @@
             <span class="panel-meta" id="plan-progress-text">已完成 0/0 项 · 0/0m</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
+            <div class="auto-plan-wrap" id="auto-plan-wrap">
+              <button class="btn ghost sm" style="height:24px;padding:0 8px;font-size:11.5px;" onclick="toggleAutoPlanMenu(event)">自动排课 ▾</button>
+              <div class="auto-plan-menu" id="auto-plan-menu">
+                <div class="auto-plan-row">
+                  <span>今日时长</span>
+                  <input type="number" id="ap-mins" min="45" max="600" step="15" value="240" />
+                  <span>分</span>
+                </div>
+                <button class="auto-plan-item" onclick="runAutoPlanDay('auto')">按今日时长重排今日</button>
+                <button class="auto-plan-item" onclick="runAutoPlanDay('low_energy')">今天累了 → 60m 低电量保底</button>
+                <button class="auto-plan-item" onclick="runAutoPlanWeek(7)">滚动重排未来 7 天</button>
+              </div>
+            </div>
             <button class="btn ghost sm" style="height:24px;padding:0 8px;font-size:11.5px;" onclick="toggleAddTaskForm()">+ 添加任务</button>
             <button class="btn ghost sm" style="height:24px;padding:0 7px;font-size:11.5px;" onclick="refreshDailyPlan(true)">刷新</button>
           </div>
@@ -1364,9 +1422,24 @@
                 <option value="4" selected>04:00（熬夜友好）</option>
               </select>
             </div>
-            <div style="display:flex;align-items:end;">
-              <button class="btn primary sm" style="width:100%;height:36px;" onclick="saveGoalSettings()">保存设置</button>
+            <div>
+              <label class="fld">起始剑雅册号</label>
+              <select id="cfg-book">
+                <option value="10">C10</option>
+                <option value="11">C11</option>
+                <option value="12">C12</option>
+                <option value="13">C13</option>
+                <option value="14">C14</option>
+                <option value="15" selected>C15</option>
+                <option value="16">C16</option>
+                <option value="17">C17</option>
+                <option value="18">C18</option>
+                <option value="19">C19</option>
+              </select>
             </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+            <button class="btn primary sm" style="height:34px;padding:0 18px;" onclick="saveGoalSettings()">保存设置</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:14px;">
             <span>数据独立存放，不与其他版本混淆。</span>
@@ -1478,13 +1551,25 @@
           </select>
         </div>
       </div>
-      <div class="form-2" style="margin-bottom:12px;">
-        <div><label class="fld">日常计划学习 (h/天)</label><input type="number" id="ob-hours" min="1" max="12" step="0.5" value="4.0" /></div>
+      <div class="form-3" style="margin-bottom:12px;">
+        <div><label class="fld">日常学习 (h/天)</label><input type="number" id="ob-hours" min="1" max="12" step="0.5" value="4.0" /></div>
         <div><label class="fld">每日换日时间</label>
           <select id="ob-cutoff">
             <option value="0">00:00</option>
             <option value="2">02:00</option>
-            <option value="4" selected>04:00（熬夜友好）</option>
+            <option value="4" selected>04:00</option>
+          </select>
+        </div>
+        <div><label class="fld">起始剑雅册号</label>
+          <select id="ob-book">
+            <option value="10">C10</option>
+            <option value="12">C12</option>
+            <option value="14">C14</option>
+            <option value="15" selected>C15</option>
+            <option value="16">C16</option>
+            <option value="17">C17</option>
+            <option value="18">C18</option>
+            <option value="19">C19</option>
           </select>
         </div>
       </div>
@@ -2257,6 +2342,61 @@ async function refreshDailyPlan(showMsg = false) {
     dailyPlanMtime = res.mtime || dailyPlanMtime;
     renderDailyTasks();
     if (showMsg) showToast(`已刷新 ${res.date} 任务（${dailyPlanTasks.length} 条）`);
+  }
+}
+
+function toggleAutoPlanMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById("auto-plan-menu");
+  if (!menu) return;
+  const opening = !menu.classList.contains("open");
+  if (opening && appState && appState.settings && appState.settings.nominal_daily_h) {
+    const minsEl = document.getElementById("ap-mins");
+    if (minsEl) minsEl.value = Math.round(Number(appState.settings.nominal_daily_h) * 60);
+  }
+  menu.classList.toggle("open", opening);
+}
+
+window.addEventListener("click", e => {
+  const wrap = document.getElementById("auto-plan-wrap");
+  const menu = document.getElementById("auto-plan-menu");
+  if (menu && menu.classList.contains("open") && wrap && !wrap.contains(e.target)) {
+    menu.classList.remove("open");
+  }
+});
+
+async function runAutoPlanDay(mode) {
+  const menu = document.getElementById("auto-plan-menu");
+  if (menu) menu.classList.remove("open");
+  if (!isDesktop) { showToast("请在桌面端使用离线自动排课"); return; }
+  const mins = mode === "low_energy" ? 60 : Math.max(45, Math.min(600, parseInt(document.getElementById("ap-mins").value, 10) || 240));
+  const res = await window.pywebview.api.generate_daily_plan(todayISO(), mins, mode);
+  if (res && res.ok) {
+    dailyPlanTasks = res.tasks || [];
+    dailyPlanMtime = res.mtime || dailyPlanMtime;
+    if (res.state) appState = res.state;
+    renderDailyTasks();
+    const m = res.meta || {};
+    showToast(`已生成：${m.tier_label || ""} · ${dailyPlanTasks.length}项/${m.target_minutes || mins}m`);
+  } else {
+    showToast("生成失败：" + (res ? res.error : ""));
+  }
+}
+
+async function runAutoPlanWeek(days) {
+  const menu = document.getElementById("auto-plan-menu");
+  if (menu) menu.classList.remove("open");
+  if (!isDesktop) { showToast("请在桌面端使用离线自动排课"); return; }
+  const mins = Math.max(45, Math.min(600, parseInt(document.getElementById("ap-mins").value, 10) || 240));
+  const res = await window.pywebview.api.generate_upcoming_plan(days || 7, mins, true);
+  if (res && res.ok) {
+    dailyPlanTasks = res.tasks || [];
+    dailyPlanMtime = res.mtime || dailyPlanMtime;
+    if (res.state) appState = res.state;
+    renderDailyTasks();
+    showToast(`已排好未来 ${res.written_days || 7} 天离线计划`);
+  } else {
+    showToast("生成失败：" + (res ? res.error : ""));
   }
 }
 
@@ -3246,6 +3386,7 @@ async function submitOnboarding(skipBaseline) {
     min_band: parseFloat(document.getElementById("ob-min").value) || 0,
     nominal_daily_h: parseFloat(document.getElementById("ob-hours").value) || 4.0,
     day_cutoff_hour: parseInt(document.getElementById("ob-cutoff").value, 10),
+    cambridge_start_book: parseInt(document.getElementById("ob-book").value, 10) || 15,
     skip_baseline: Boolean(skipBaseline),
     baseline_L: parseFloat(document.getElementById("ob-l").value) || 5.5,
     baseline_R: parseFloat(document.getElementById("ob-r").value) || 5.5,
@@ -3260,7 +3401,13 @@ async function submitOnboarding(skipBaseline) {
     if (res && res.ok) {
       appState = res.state;
       trackerRows = res.tracker_rows || trackerRows;
+      if (Array.isArray(res.daily_plan)) {
+        dailyPlanTasks = res.daily_plan;
+        dailyPlanMtime = res.daily_plan_mtime || dailyPlanMtime;
+      }
       applyGoalMeta(appState.exam_date, appState.target_overall, appState.exam_type, appState.min_band, cfg.day_cutoff_hour);
+      const bkEl = document.getElementById("cfg-book");
+      if (bkEl) bkEl.value = String(cfg.cambridge_start_book);
       const rem = daysUntilExam();
       if (rem !== null) document.getElementById("pm-days").value = Math.max(1, Math.min(365, rem));
       document.getElementById("pm-nom").value = cfg.nominal_daily_h;
@@ -3269,7 +3416,8 @@ async function submitOnboarding(skipBaseline) {
       if (qpDateEl && res.study_date) qpDateEl.value = res.study_date;
       previewMock();
       renderAll();
-      showToast(`设置完成：目标 ${appState.target_overall.toFixed(1)}（${appState.exam_type === "general" ? "G类" : "A类"}）`);
+      const tierTxt = res.plan_meta ? ` · 已自动生成 ${res.plan_meta.tier_label}` : "";
+      showToast(`设置完成：目标 ${appState.target_overall.toFixed(1)}（${appState.exam_type === "general" ? "G类" : "A类"}）${tierTxt}`);
       if (!skipBaseline) await runProbabilityModel();
     }
   } else {
@@ -3298,6 +3446,10 @@ function applyGoalMeta(examDate, targetOverall, examType, minBand, cutoffHour) {
   if (mEl) mEl.value = MIN_BAND > 0 ? MIN_BAND.toFixed(1) : "0";
   const cEl = document.getElementById("cfg-cutoff");
   if (cEl) cEl.value = String(DAY_CUTOFF_HOUR);
+  const bkEl = document.getElementById("cfg-book");
+  if (bkEl && appState && appState.settings && appState.settings.cambridge_start_book) {
+    bkEl.value = String(appState.settings.cambridge_start_book);
+  }
 }
 
 async function saveGoalSettings() {
@@ -3307,6 +3459,7 @@ async function saveGoalSettings() {
   const newSum = Math.round((newBand * 4 - 1.0) * 2) / 2;
   const newMin = parseFloat(document.getElementById("cfg-min-band").value) || 0;
   const newCutoff = parseInt(document.getElementById("cfg-cutoff").value, 10);
+  const newBook = parseInt((document.getElementById("cfg-book") || {}).value, 10) || 15;
   const cutoff = [0, 2, 4].includes(newCutoff) ? newCutoff : 4;
   applyGoalMeta(newDate, newBand, newType, newMin, cutoff);
   if (appState) {
@@ -3317,6 +3470,7 @@ async function saveGoalSettings() {
     appState.min_band = newMin;
     appState.settings = appState.settings || {};
     appState.settings.day_cutoff_hour = cutoff;
+    appState.settings.cambridge_start_book = newBook;
   }
   if (isDesktop) {
     const res = await window.pywebview.api.update_settings({
@@ -3326,6 +3480,7 @@ async function saveGoalSettings() {
       target_sum: newSum,
       min_band: newMin,
       day_cutoff_hour: cutoff,
+      cambridge_start_book: newBook,
     });
     if (res && res.tracker_rows) trackerRows = res.tracker_rows;
   }

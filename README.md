@@ -1,10 +1,10 @@
 <div align="center">
   <img src="assets/icon.png" width="88" alt="IELTS Focus Studio Icon" />
   <h1>IELTS Focus Studio（雅思专注台）</h1>
-  <p>极简黑白 · 离线优先 · 专为 ADHD 备考人群设计的 Windows 雅思专注桌面工作台（通用公版 v2.2.0）</p>
+  <p>极简黑白 · 离线优先 · 专为 ADHD 备考人群设计的 Windows 雅思专注桌面工作台（通用公版 v2.3.0）</p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-111111?style=flat-square" />
-    <img src="https://img.shields.io/badge/Version-v2.2.0-111111?style=flat-square" />
+    <img src="https://img.shields.io/badge/Version-v2.3.0-111111?style=flat-square" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square" />
     <img src="https://img.shields.io/badge/Shell-pywebview%20(WebView2)-10B981?style=flat-square" />
     <img src="https://img.shields.io/badge/License-MIT-666668?style=flat-square" />
@@ -23,13 +23,18 @@
 - **全程零打字记录**：不靠复杂语法指令，鼠标点选科目、时长与对题数滑块即可 3 秒落分归档，并支持 **撤销**。
 - **离线优先、永不丢数据**：基于 `pywebview`（Windows 原生 Edge WebView2）套壳，数据实时原子写入本地 `ielts_memory.json` + `tracker.csv` + `backups/` 每日自动备份。
 - **人人可自定义（零预置私人数据）**：首次启动弹出 **30 秒初始化引导向导**，自由设定目标考试日期、考试类型（**学术类 A / 培训类 G**）、目标总分（**5.5–8.0**）、可选 **单科最低要求**、日常学习时长、换日时间（`00:00 / 02:00 / 04:00`）与起始四科水平。
-- **可联动 AI 助手的本地任务表**：只需编辑 `daily_plan.json`，桌面端每 3 秒自动热刷新「今日作战清单」（支持分时段、保底必做/冲刺加练与达标线）；完成计时后自动打勾回写。
+- **纯离线智能排课引擎（v2.3.0 新增，零 AI / 零联网）**：根据引导填写的四科水平、目标分、考试类型（A/G 类）、剩余阶段与今日可用时长，自动生成分档分阶段的每日作战清单与剑桥真题游标；支持一键 **「60m 低电量保底」**，同时不覆盖手动/AI 写入的任务。
+- **可联动 AI 助手的本地任务表**：如果使用本地 AI 工具，只需编辑 `daily_plan.json`，桌面端每 3 秒自动热刷新「今日作战清单」；完成计时后自动打勾回写。
 
 ---
 
 ## 核心功能
 
 - **纯白 / 炭黑双主题**：记住上次偏好，无深色闪屏。
+- **离线自动排课（`plan_generator.py`）**：
+  - 自动按基础分为 4 档（**筑基 / 突破 / 冲高 / 稳分**）× 3 阶段（**S1 基础筑基 / S2 题型强攻 / S3 考前冲刺 + 每周全模日**），区分 **A 类图表** 与 **G 类书信**；
+  - 剑桥真题册号游标（`C10–C19`）每日自动推进，并将最近 7 天高频 `top_error_tag` 自动写入对应任务达标线；
+  - 右上角「**自动排课 ▾**」支持按今日时长重排、**60m 低电量保底** 与 **滚动重排未来 7 天**。
 - **今日作战清单（不限 3 条）**：支持按 `上午 / 下午 / 晚间` 分组、切换 `保底 / 冲刺` 优先级、添加自定义任务及达标验收线，并支持双击原地修改文字或分钟数。
 - **三步点选快速记录卡**：
   - 科目：`听力 / 阅读 / 写作 / 口语 / 背词 / 其他 / 睡眠`
@@ -56,18 +61,18 @@
 
 ### 方式一：下载免安装单文件版 / 便携版（推荐）
 
-前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.2.0`：
+前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.3.0`：
 
 | 文件 | 适用场景 | 数据存储位置（自动识别） |
 | --- | --- | --- |
-| `IELTS-Focus-Studio-v2.2.0.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
-| `IELTS-Focus-Studio-v2.2.0-Portable.zip` | 解压到 U 盘或指定文件夹随身携带（内置空 `portable.mode`） | 同级 `.\data\` |
+| `IELTS-Focus-Studio-v2.3.0.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
+| `IELTS-Focus-Studio-v2.3.0-Portable.zip` | 绿色便携包（含 `IELTS-Focus-Studio.exe` + 空 `portable.mode` + `README.md` + `LICENSE`，解压双击即用） | 同级 `.\data\` |
 
 > **自动双模式存储规则**：程序启动时会自动检测同级目录是否存在 `portable.mode` 文件或 `data\` 文件夹。存在即进入**便携模式**写入 `.\data\`；否则进入**标准模式**写入 `%LOCALAPPDATA%\IELTSFocusStudio\`。在软件「数据与手册」页可随时点击 **「打开目录」** 查看文件。
 
 #### Windows SmartScreen 提示说明
 由于开源单文件 `.exe` 未购买商业代码签名证书，Windows Defender / SmartScreen 首次运行时可能弹出蓝框提示“Windows 已保护你的电脑”：
-1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.2.0.exe -Algorithm SHA256`）；
+1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.3.0.exe -Algorithm SHA256`）；
 2. 确认无误后，点击 **「更多信息」→「仍要运行」** 即可。
 
 ### 方式二：从源码运行（开发者推荐）

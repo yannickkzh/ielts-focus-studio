@@ -186,6 +186,7 @@ class DesktopAPI:
         self.daily_plan_path = os.path.join(self.app_dir, "daily_plan.json")
         self.backups_dir = os.path.join(self.app_dir, "backups")
         self.prob_model_path = resolve_resource_path(self.app_dir, "probability_model.py")
+        self.plan_gen_path = resolve_resource_path(self.app_dir, "plan_generator.py")
         self.html_path = resolve_resource_path(self.app_dir, "ielts_focus_studio.html")
         self.icon_path = resolve_resource_path(self.app_dir, "app_icon.ico")
         self.vbs_path = os.path.join(_get_base_dir(), "launch_app.vbs")
@@ -207,6 +208,7 @@ class DesktopAPI:
         self._saved_geometry: Optional[Dict[str, Any]] = None
         self._last_undo: Optional[Dict[str, Any]] = None
         self._prob_module = None
+        self._plan_module = None
         self._ensure_memory_initialized()
 
     def _write_tracker_header_only(self) -> None:
@@ -319,7 +321,9 @@ class DesktopAPI:
                 "default_timer_minutes": 40,
                 "sound_enabled": True,
                 "brown_noise_volume": 0.35,
+                "cambridge_start_book": 15,
             },
+            "plan_cursor": None,
             "focus_sessions": [],
             "practice_logs": [],
             "daily_tasks": {},
@@ -368,6 +372,7 @@ class DesktopAPI:
                 exam_date_str = ex_d.isoformat()
 
             daily_h = float(cfg.get("nominal_daily_h") or 4.0)
+            start_book = max(10, min(19, _safe_int(cfg.get("cambridge_start_book"), 15) or 15))
             state["onboarded"] = True
             state["exam_date"] = exam_date_str
             state["exam_type"] = exam_type
@@ -376,6 +381,8 @@ class DesktopAPI:
             state["min_band"] = min_band
             state.setdefault("settings", {})["nominal_daily_h"] = daily_h
             state["settings"]["day_cutoff_hour"] = cutoff
+            state["settings"]["cambridge_start_book"] = start_book
+            state["plan_cursor"] = None
 
             # Optional starting baseline supplied by user (never hardcoded!)
             if not cfg.get("skip_baseline"):
@@ -405,10 +412,47 @@ class DesktopAPI:
             self._generate_tracker_for_range(today, ex_d, planned_h=daily_h)
             self._write_state_unlocked(state, force_backup=True)
 
+            # Generate first 7 days of personalized offline plan immediately
+            plan_meta = None
+            try:
+                pg = self._load_plan_module()
+                baseline = self._get_latest_baseline_and_stats(state, self._read_tracker_unlocked())["baseline"]
+                total_days = max(14, (ex_d - today).days + 1)
+                week_plans, next_cur, metas = pg.generate_week_plan(
+                    start_date_str=today.isoformat(),
+                    days=min(7, max(1, (ex_d - today).days + 1)),
+                    baseline=baseline,
+                    target_overall=target_overall,
+                    min_band=min_band,
+                    exam_type=exam_type,
+                    exam_date_str=exam_date_str,
+                    daily_minutes=int(round(daily_h * 60)),
+                    cursor=None,
+                    start_book=start_book,
+                    top_err=pg.extract_top_error_tag(self.tracker_path),
+                    total_days_hint=total_days,
+                )
+                doc = self._read_daily_plan_doc_unlocked()
+                plans_map = doc.setdefault("plans", {})
+                day_sources = doc.setdefault("day_sources", {})
+                for ds, tlist in week_plans.items():
+                    plans_map[ds] = tlist
+                    day_sources[ds] = "offline_auto"
+                doc["source"] = "offline_auto"
+                self._write_daily_plan_doc_unlocked(doc)
+                state["plan_cursor"] = next_cur
+                self._write_state_unlocked(state, force_backup=False)
+                plan_meta = metas[0] if metas else None
+            except Exception:
+                pass
+
             return {
                 "ok": True,
                 "state": state,
                 "tracker_rows": self._read_tracker_unlocked(),
+                "daily_plan": self._read_daily_plan_unlocked(today.isoformat()),
+                "daily_plan_mtime": self._get_daily_plan_mtime(),
+                "plan_meta": plan_meta,
                 "study_date": today.isoformat(),
             }
 
@@ -532,6 +576,12 @@ class DesktopAPI:
             tracker_rows = self._read_tracker_unlocked()
             cutoff = self._get_cutoff_hour(state)
             study_date = current_study_date(cutoff_hour=cutoff).isoformat()
+            # Offline auto-fill: ONLY when onboarded & today has no tasks yet (never overwrites AI/manual plans!)
+            if state.get("onboarded") and not self._read_daily_plan_unlocked(study_date):
+                try:
+                    self._generate_single_day_unlocked(state, study_date, mode="auto", available_minutes=None)
+                except Exception:
+                    pass
             plan = self._read_daily_plan_unlocked(study_date)
             return {
                 "ok": True,
@@ -1312,8 +1362,150 @@ class DesktopAPI:
             doc = self._read_daily_plan_doc_unlocked()
             clean_tasks = [self._normalize_plan_task(t, ds, idx) for idx, t in enumerate((tasks or [])[:30])]
             doc.setdefault("plans", {})[ds] = clean_tasks
+            doc.setdefault("day_sources", {})[ds] = "manual"
             self._write_daily_plan_doc_unlocked(doc)
             return {"ok": True, "date": ds, "tasks": clean_tasks, "mtime": self._get_daily_plan_mtime()}
+
+    def _load_plan_module(self):
+        if self._plan_module is not None:
+            return self._plan_module
+        if not os.path.exists(self.plan_gen_path):
+            raise FileNotFoundError(f"找不到离线排课脚本: {self.plan_gen_path}")
+        spec = importlib.util.spec_from_file_location("plan_generator_live", self.plan_gen_path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["plan_generator_live"] = mod
+        spec.loader.exec_module(mod)
+        self._plan_module = mod
+        return mod
+
+    def _generate_single_day_unlocked(
+        self,
+        state: Dict[str, Any],
+        date_str: str,
+        available_minutes: Optional[int] = None,
+        mode: str = "auto",
+    ) -> Dict[str, Any]:
+        pg = self._load_plan_module()
+        rows = self._read_tracker_unlocked()
+        settings = state.get("settings", {})
+        baseline = self._get_latest_baseline_and_stats(state, rows)["baseline"]
+        daily_h = float(settings.get("nominal_daily_h", 4.0) or 4.0)
+        avail = int(available_minutes) if available_minutes is not None else (60 if mode == "low_energy" else int(round(daily_h * 60)))
+        start_book = max(10, min(19, _safe_int(settings.get("cambridge_start_book"), 15) or 15))
+        top_err = pg.extract_top_error_tag(self.tracker_path)
+        total_hint = max(14, len(rows) or 60)
+
+        tasks, next_cur, meta = pg.generate_day_plan(
+            date_str=date_str,
+            baseline=baseline,
+            target_overall=float(state.get("target_overall", 6.5) or 6.5),
+            min_band=float(state.get("min_band", 0.0) or 0.0),
+            exam_type=str(state.get("exam_type") or "academic"),
+            exam_date_str=str(state.get("exam_date") or ""),
+            available_minutes=avail,
+            mode=mode,
+            cursor=state.get("plan_cursor"),
+            start_book=start_book,
+            top_err=top_err,
+            day_index=0,
+            total_days_hint=total_hint,
+        )
+        doc = self._read_daily_plan_doc_unlocked()
+        doc.setdefault("plans", {})[date_str] = tasks
+        doc.setdefault("day_sources", {})[date_str] = "offline_auto"
+        doc["source"] = "offline_auto"
+        self._write_daily_plan_doc_unlocked(doc)
+        state["plan_cursor"] = next_cur
+        self._write_state_unlocked(state, force_backup=False)
+        return {"tasks": tasks, "meta": meta, "mtime": self._get_daily_plan_mtime()}
+
+    def generate_daily_plan(
+        self,
+        date_str: Optional[str] = None,
+        available_minutes: Optional[int] = None,
+        mode: str = "auto",
+    ) -> Dict[str, Any]:
+        """Generate or replace one day's offline task list based on baseline, stage & time."""
+        try:
+            with self._lock:
+                state = self._read_state_unlocked()
+                cutoff = self._get_cutoff_hour(state)
+                ds = _clamp_date_str(date_str, cutoff_hour=cutoff)
+                res = self._generate_single_day_unlocked(state, ds, available_minutes=available_minutes, mode=mode)
+                return {
+                    "ok": True,
+                    "date": ds,
+                    "tasks": res["tasks"],
+                    "meta": res["meta"],
+                    "mtime": res["mtime"],
+                    "state": state,
+                }
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def generate_upcoming_plan(
+        self,
+        days: int = 7,
+        available_minutes: Optional[int] = None,
+        force: bool = True,
+    ) -> Dict[str, Any]:
+        """Generate rolling upcoming N days (never overwrites `ai-coach` or `manual` when force=False)."""
+        try:
+            with self._lock:
+                pg = self._load_plan_module()
+                state = self._read_state_unlocked()
+                rows = self._read_tracker_unlocked()
+                settings = state.get("settings", {})
+                cutoff = self._get_cutoff_hour(state)
+                today = current_study_date(cutoff_hour=cutoff)
+                today_str = today.isoformat()
+                baseline = self._get_latest_baseline_and_stats(state, rows)["baseline"]
+                daily_h = float(settings.get("nominal_daily_h", 4.0) or 4.0)
+                avail = int(available_minutes) if available_minutes is not None else int(round(daily_h * 60))
+                start_book = max(10, min(19, _safe_int(settings.get("cambridge_start_book"), 15) or 15))
+                top_err = pg.extract_top_error_tag(self.tracker_path)
+                total_hint = max(14, len(rows) or 60)
+
+                week_plans, next_cur, metas = pg.generate_week_plan(
+                    start_date_str=today_str,
+                    days=max(1, min(14, int(days or 7))),
+                    baseline=baseline,
+                    target_overall=float(state.get("target_overall", 6.5) or 6.5),
+                    min_band=float(state.get("min_band", 0.0) or 0.0),
+                    exam_type=str(state.get("exam_type") or "academic"),
+                    exam_date_str=str(state.get("exam_date") or ""),
+                    daily_minutes=avail,
+                    cursor=state.get("plan_cursor"),
+                    start_book=start_book,
+                    top_err=top_err,
+                    total_days_hint=total_hint,
+                )
+                doc = self._read_daily_plan_doc_unlocked()
+                plans_map = doc.setdefault("plans", {})
+                day_sources = doc.setdefault("day_sources", {})
+                written = 0
+                for ds, tlist in week_plans.items():
+                    existing_src = day_sources.get(ds) or doc.get("source")
+                    if not force and plans_map.get(ds) and existing_src in ("ai-coach", "manual"):
+                        continue
+                    plans_map[ds] = tlist
+                    day_sources[ds] = "offline_auto"
+                    written += 1
+                doc["source"] = "offline_auto"
+                self._write_daily_plan_doc_unlocked(doc)
+                state["plan_cursor"] = next_cur
+                self._write_state_unlocked(state, force_backup=True)
+                return {
+                    "ok": True,
+                    "date": today_str,
+                    "written_days": written,
+                    "tasks": self._read_daily_plan_unlocked(today_str),
+                    "meta": metas[0] if metas else None,
+                    "mtime": self._get_daily_plan_mtime(),
+                    "state": state,
+                }
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
 
     def _mark_plan_task_done_unlocked(self, date_str: str, task_id: str, done: bool = True) -> bool:
         doc = self._read_daily_plan_doc_unlocked()
