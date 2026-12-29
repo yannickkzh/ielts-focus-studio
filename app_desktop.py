@@ -103,6 +103,7 @@ def create_and_run():
 
     try:
         api = DesktopAPI(app_dir=app_dir)
+        api.start_import_server()
         html_path = api.html_path
         if not os.path.exists(html_path):
             raise FileNotFoundError(f"未找到前端 HTML 文件: {api.html_path}")
@@ -157,6 +158,10 @@ def create_and_run():
                 api.maybe_sync_on_close()
             except Exception as exc:
                 log_error(app_dir, f"[sync_on_close] {exc}")
+            try:
+                api.stop_import_server()
+            except Exception:
+                pass
             return True
 
         window.events.closing += on_closing

@@ -1,10 +1,10 @@
 <div align="center">
   <img src="assets/icon.png" width="88" alt="IELTS Focus Studio Icon" />
   <h1>IELTS Focus Studio（雅思专注台）</h1>
-  <p>极简黑白 · 离线优先 · 专为 ADHD 备考人群设计的 Windows 雅思专注桌面工作台（通用公版 v2.5.0）</p>
+  <p>极简黑白 · 离线优先 · 面向所有备考雅思的人群，特别照顾到 ADHD 同学的 Windows 专注桌面工作台（通用公版 v2.5.1）</p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-111111?style=flat-square" />
-    <img src="https://img.shields.io/badge/Version-v2.5.0-111111?style=flat-square" />
+    <img src="https://img.shields.io/badge/Version-v2.5.1-111111?style=flat-square" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square" />
     <img src="https://img.shields.io/badge/Shell-pywebview%20(WebView2)-10B981?style=flat-square" />
     <img src="https://img.shields.io/badge/License-MIT-666668?style=flat-square" />
@@ -17,12 +17,15 @@
 
 ---
 
-## 为什么专为 ADHD 备考人群设计？
+## 为所有雅思考生设计，特别照顾到 ADHD 同学
 
 - **反任务瘫痪的极简黑白设计**：默认纯白纸感（`#FFFFFF`）与炭黑夜间（`#0C0C0E`）双主题一键切换；首屏只保留 **极简计时器 / 快速记录卡 / 今日作战清单**，砍掉压抑的红线警报与满屏焦虑图表。
 - **全程零打字记录**：不靠复杂语法指令，鼠标点选科目、时长与对题数滑块即可 3 秒落分归档，并支持 **撤销**。
 - **离线优先、永不丢数据**：基于 `pywebview`（Windows 原生 Edge WebView2）套壳，数据实时原子写入本地 `ielts_memory.json` + `tracker.csv` + `backups/` 每日自动备份。
 - **人人可自定义（零预置私人数据）**：首次启动弹出 **30 秒初始化引导向导**，自由设定目标考试日期、考试类型（**学术类 A / 培训类 G**）、目标总分（**5.5–8.0**）、可选 **单科最低要求**、日常学习时长、换日时间（`00:00 / 02:00 / 04:00`）与起始四科水平。
+- **刷题战绩一键导入（v2.5.1 新增，适配九分学长等）**：无需账号密码、不爬第三方服务器，提供两种零风险方式：
+  1. **结果页文字一键粘贴解析**：复制对题数/用时文本，自动识别单篇/全套、换算 A/G 类雅思分并预览确认入库；
+  2. **浏览器一键同步书签（Bookmarklet）**：做完题点一下收藏夹书签，通过本机 `127.0.0.1` 推送到软件待确认队列（断连自动复制剪贴板双保险）。
 - **极简国产友好联网小工具（v2.5.0 重构，全可选、默认离线）**：在「数据与手册」页拆成 4 张独立折叠卡片，点哪张开哪张，彻底去掉复杂的黑话堆砌：
   1. **AI 助教（DeepSeek / 豆包火山方舟 / Kimi / 通义千问）**：支持 **免配置一键复制发网页版白嫖**，也支持 **直连 API** 在软件内生成今日作战清单、批改作文、生成口语素材（内置豆包 3 步连接教程）；
   2. **云备份（百度网盘 / 夸克 / 阿里云盘 / OneDrive / 坚果云）**：首推 **本地网盘同步文件夹** 加密备份（零 API 零密钥，网盘客户端自动上传），坚果云 WebDAV 收进折叠进阶项；
@@ -67,18 +70,18 @@
 
 ### 方式一：下载免安装单文件版 / 便携版（推荐）
 
-前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.5.0`：
+前往 [GitHub Releases](https://github.com/yannickkzh/ielts-focus-studio/releases) 下载 `v2.5.1`：
 
 | 文件 | 适用场景 | 数据存储位置（自动识别） |
 | --- | --- | --- |
-| `IELTS-Focus-Studio-v2.5.0.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
-| `IELTS-Focus-Studio-v2.5.0-Portable.zip` | 绿色便携包（含 `IELTS-Focus-Studio.exe` + 空 `portable.mode` + `README.md` + `LICENSE`，解压双击即用） | 同级 `.\data\` |
+| `IELTS-Focus-Studio-v2.5.1.exe` | 放桌面直接双击运行（不弄脏桌面） | `%LOCALAPPDATA%\IELTSFocusStudio\` |
+| `IELTS-Focus-Studio-v2.5.1-Portable.zip` | 绿色便携包（含 `IELTS-Focus-Studio.exe` + 空 `portable.mode` + `README.md` + `LICENSE`，解压双击即用） | 同级 `.\data\` |
 
 > **自动双模式存储规则**：程序启动时会自动检测同级目录是否存在 `portable.mode` 文件或 `data\` 文件夹。存在即进入**便携模式**写入 `.\data\`；否则进入**标准模式**写入 `%LOCALAPPDATA%\IELTSFocusStudio\`。在软件「数据与手册」页可随时点击 **「打开目录」** 查看文件。
 
 #### Windows SmartScreen 提示说明
 由于开源单文件 `.exe` 未购买商业代码签名证书，Windows Defender / SmartScreen 首次运行时可能弹出蓝框提示“Windows 已保护你的电脑”：
-1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.5.0.exe -Algorithm SHA256`）；
+1. 核对 Release 页面附带的 **SHA256 校验值**（PowerShell 执行 `Get-FileHash .\IELTS-Focus-Studio-v2.5.1.exe -Algorithm SHA256`）；
 2. 确认无误后，点击 **「更多信息」→「仍要运行」** 即可。
 
 ### 方式二：从源码运行（开发者推荐）

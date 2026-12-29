@@ -9,6 +9,7 @@ backups/
 data/
 portable.mode
 cloud_config.local.json
+import_token.local
 catalog_cache.json
 viewer.html
 app.log

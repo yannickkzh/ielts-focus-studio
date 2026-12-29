@@ -1142,6 +1142,7 @@
         <span class="status-dot" id="sync-dot"></span>
         <span id="top-prob-text">胜率 --%</span>
       </div>
+      <button class="icon-btn" id="btn-import-pill" style="display:none;border-color:var(--dot-warn);color:var(--dot-warn);" onclick="openImportCard()" title="收到来自浏览器书签的刷题战绩，点击确认入库">收到战绩</button>
       <button class="icon-btn" id="btn-update-pill" style="display:none;border-color:var(--dot-ok);color:var(--dot-ok);" onclick="openUpdateRelease()" title="打开 GitHub Release 页面">发现新版</button>
       <button class="icon-btn" id="btn-mini" onclick="enterMiniMode()" title="缩小为 380×76 置顶悬浮条">迷你模式</button>
       <button class="icon-btn" id="btn-pin" onclick="toggleAlwaysOnTop()" title="窗口置顶">置顶</button>
@@ -1557,12 +1558,73 @@
             <div style="font-size:12px;color:var(--muted);margin-top:2px;">点开你需要的那一张即可，不用全填；默认全部数据只保存在你电脑里。</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <span style="font-size:11.5px;color:var(--muted);" id="cloud-ver-tag">v2.5.0</span>
+            <span style="font-size:11.5px;color:var(--muted);" id="cloud-ver-tag">v2.5.1</span>
             <button class="btn sm" onclick="checkUpdateNow()">检查更新</button>
           </div>
         </div>
 
         <div class="cl-stack">
+          <!-- CARD 0: Score Importer (Jiufen Xuezhang / pasted text / one-click bookmarklet) -->
+          <details class="cl-acc" id="acc-import">
+            <summary>
+              <div class="cl-sum-left">
+                <span class="cl-dot" id="dot-imp"></span>
+                <div>
+                  <div class="cl-sum-title">刷题战绩一键导入 · 九分学长 / 新东方 / 雅思哥等</div>
+                  <div class="cl-sum-desc">粘贴结果页文字，或点一下浏览器书签把当前战绩发过来确认入库（不存账号密码）</div>
+                </div>
+              </div>
+              <div class="cl-sum-right"><span id="lbl-imp-status">支持单篇/全套</span> ▾</div>
+            </summary>
+            <div class="cl-body">
+              <div id="imp-pending-box" style="display:none;" class="cl-guide"></div>
+              <textarea id="imp-raw-text" rows="3" placeholder="直接复制粘贴刷题结果页文字（例如：九分学长 听力 C17 T2 P1 答对 9/10 用时 12分钟，或全套阅读 24/40）" style="height:auto;padding:10px 12px;resize:vertical;"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn primary sm" onclick="parseImportInput()">识别并预览</button>
+                <button class="btn sm" onclick="pasteFromClipboardAndParse()">从剪贴板粘贴并识别</button>
+                <button class="btn ghost sm" onclick="clearImportPreview()">清空</button>
+              </div>
+              <div id="imp-preview-card" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;gap:10px;">
+                <div style="font-size:12px;font-weight:700;">请核对后入库（可微调任意项）</div>
+                <div class="form-3">
+                  <div><label class="fld">科目</label>
+                    <select id="imp-skill"><option value="L">听力 (L)</option><option value="R">阅读 (R)</option><option value="W">写作 (W)</option><option value="S">口语 (S)</option></select>
+                  </div>
+                  <div><label class="fld">类型</label>
+                    <select id="imp-scope"><option value="passage">单篇/单Part（不改模考基线）</option><option value="full_mock">全套 40 题模考</option></select>
+                  </div>
+                  <div><label class="fld">用时（分钟）</label><input type="number" id="imp-min" min="1" max="240" value="18" /></div>
+                </div>
+                <div class="form-3">
+                  <div><label class="fld">做对题数</label><input type="number" id="imp-correct" min="0" max="40" placeholder="如 24" /></div>
+                  <div><label class="fld">总题数</label><input type="number" id="imp-total" min="1" max="40" value="40" /></div>
+                  <div><label class="fld">备注/篇目</label><input type="text" id="imp-note" placeholder="如 九分学长 · C17 T2 P1" /></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                  <button class="btn ghost sm" onclick="clearImportPreview()">放弃</button>
+                  <button class="btn primary sm" onclick="commitImportPreview()">确认入库</button>
+                </div>
+              </div>
+              <details style="margin-top:2px;">
+                <summary style="cursor:pointer;font-size:12px;color:var(--muted);">进阶：安装浏览器「一键同步书签」（点一下从九分学长推过来）▸</summary>
+                <div style="margin-top:10px;display:grid;gap:8px;">
+                  <div class="cl-guide">
+                    <b>安全说明：</b>书签只读取你眼前页面显示的文字，不碰账号、密码、Cookie，也只发给本机 <code>127.0.0.1</code>（断连会自动复制到剪贴板）。
+                    <ol>
+                      <li>点下方「复制书签代码」</li>
+                      <li>浏览器按 <code>Ctrl+Shift+B</code> 显示书签栏 → 右键书签栏 →「添加网页/书签」</li>
+                      <li>名称填「同步到雅思台」，网址粘进去保存；以后做完题在结果页点它一下就行</li>
+                    </ol>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button class="btn sm" onclick="copyBookmarkletCode()">复制书签代码</button>
+                    <span style="font-size:11.5px;color:var(--muted);" id="imp-port-lbl">本地端口检测中…</span>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </details>
+
           <!-- CARD 1: AI Coach (DeepSeek / Doubao / Kimi / Qwen + Zero-Config Web Paste) -->
           <details class="cl-acc" id="acc-ai">
             <summary>
@@ -4433,6 +4495,137 @@ async function updateCatalogNow() {
   }
 }
 
+let pendingImportId = "";
+let importPollTimer = null;
+
+function openImportCard() {
+  switchTab("data");
+  const acc = document.getElementById("acc-import");
+  if (acc) {
+    acc.open = true;
+    acc.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  pollPendingImports();
+}
+
+function fillImportPreview(item) {
+  pendingImportId = item.id || "";
+  document.getElementById("imp-skill").value = ["L","R","W","S"].includes(item.skill) ? item.skill : "L";
+  document.getElementById("imp-scope").value = item.score_scope === "full_mock" ? "full_mock" : "passage";
+  document.getElementById("imp-min").value = item.minutes || 18;
+  document.getElementById("imp-correct").value = item.correct != null ? item.correct : "";
+  document.getElementById("imp-total").value = item.total_questions || 40;
+  document.getElementById("imp-note").value = item.note || "刷题结果导入";
+  const card = document.getElementById("imp-preview-card");
+  card.style.display = "grid";
+}
+
+function clearImportPreview() {
+  pendingImportId = "";
+  document.getElementById("imp-preview-card").style.display = "none";
+  document.getElementById("imp-raw-text").value = "";
+}
+
+async function parseImportInput() {
+  if (!isDesktop) return;
+  const txt = document.getElementById("imp-raw-text").value.trim();
+  const res = await window.pywebview.api.parse_import_text(txt);
+  if (res && res.ok) {
+    fillImportPreview(res);
+    showToast("已识别，核对后点「确认入库」即可");
+  } else {
+    showToast(res ? res.error : "识别失败，请确认粘贴了题数");
+  }
+}
+
+async function pasteFromClipboardAndParse() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (!txt || !txt.trim()) { showToast("剪贴板是空的"); return; }
+    document.getElementById("imp-raw-text").value = txt;
+    await parseImportInput();
+  } catch (e) {
+    showToast("请直接在文本框里按 Ctrl+V 粘贴后点「识别并预览」");
+  }
+}
+
+async function commitImportPreview() {
+  if (!isDesktop) return;
+  const corrRaw = document.getElementById("imp-correct").value.trim();
+  const payload = {
+    id: pendingImportId,
+    skill: document.getElementById("imp-skill").value,
+    score_scope: document.getElementById("imp-scope").value,
+    minutes: Number(document.getElementById("imp-min").value || 18),
+    correct: corrRaw === "" ? null : Number(corrRaw),
+    total_questions: Number(document.getElementById("imp-total").value || 40),
+    note: document.getElementById("imp-note").value.trim() || "刷题结果导入",
+  };
+  const res = await window.pywebview.api.commit_imported_score(payload);
+  if (res && res.ok) {
+    showToast("战绩已入库：" + (res.summary || "成功"));
+    clearImportPreview();
+    if (res.state) { appState = res.state; }
+    if (Array.isArray(res.tracker_rows)) { trackerRows = res.tracker_rows; }
+    if (typeof refreshAllViews === "function") refreshAllViews();
+    await pollPendingImports();
+  } else {
+    showToast("入库失败：" + (res ? res.error : ""));
+  }
+}
+
+async function copyBookmarkletCode() {
+  if (!isDesktop) return;
+  const res = await window.pywebview.api.get_import_bookmarklet();
+  if (!res || !res.ok) { showToast(res ? res.error : "获取书签失败"); return; }
+  document.getElementById("imp-port-lbl").textContent = `本机接收口运行中：127.0.0.1:${res.port}`;
+  try { await navigator.clipboard.writeText(res.code); }
+  catch (e) {
+    const tmp = document.createElement("textarea"); tmp.value = res.code; document.body.appendChild(tmp); tmp.select(); document.execCommand("copy"); tmp.remove();
+  }
+  showToast("书签代码已复制！新建书签贴到网址栏即可");
+}
+
+async function pollPendingImports() {
+  if (!isDesktop || !window.pywebview.api.get_pending_imports) return;
+  try {
+    const res = await window.pywebview.api.get_pending_imports();
+    const items = (res && res.ok && Array.isArray(res.items)) ? res.items : [];
+    const pill = document.getElementById("btn-import-pill");
+    const box = document.getElementById("imp-pending-box");
+    const dot = document.getElementById("dot-imp");
+    const lbl = document.getElementById("lbl-imp-status");
+    if (items.length > 0) {
+      pill.textContent = `收到 ${items.length} 条战绩`;
+      pill.style.display = "inline-flex";
+      dot.classList.add("on");
+      lbl.textContent = `${items.length} 条待确认`;
+      const first = items[0];
+      box.style.display = "block";
+      box.innerHTML = `<b>收到来自浏览器的战绩：</b>${escHtml(first.note || "")} · ${first.skill} ${first.correct != null ? `${first.correct}/${first.total_questions}` : ""} (${first.minutes}m) ` +
+        `<button class="cl-link-btn" style="margin-left:8px;" onclick='fillImportPreview(${JSON.stringify(first).replace(/'/g,"&#39;")})'>载入确认</button>` +
+        `<button class="cl-link-btn" style="margin-left:8px;color:var(--muted);" onclick="dismissImport('${escHtml(first.id)}')">忽略</button>`;
+    } else {
+      pill.style.display = "none";
+      dot.classList.remove("on");
+      lbl.textContent = "支持单篇/全套";
+      box.style.display = "none";
+    }
+  } catch (e) {}
+}
+
+async function dismissImport(id) {
+  if (!isDesktop) return;
+  await window.pywebview.api.dismiss_pending_import(id);
+  await pollPendingImports();
+}
+
+function startImportPolling() {
+  if (importPollTimer) return;
+  pollPendingImports();
+  importPollTimer = setInterval(pollPendingImports, 4500);
+}
+
 if (window.pywebview) {
   bootstrap();
 } else {
@@ -4445,6 +4638,7 @@ if (window.pywebview) {
 }
 // Ensure guides are populated immediately even before desktop API responds
 try { selectAiProvider("deepseek", false); selectWhPlatform("dingtalk"); } catch (e) {}
+setTimeout(() => { if (isDesktop) { startImportPolling(); window.pywebview.api.get_import_bookmarklet().then(r => { if (r && r.ok) document.getElementById("imp-port-lbl").textContent = `本机接收口运行中：127.0.0.1:${r.port}`; }).catch(()=>{}); } }, 1600);
 </script>
 </body>
 </html>

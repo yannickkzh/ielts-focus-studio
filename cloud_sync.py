@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-APP_VERSION = "2.5.0"
+APP_VERSION = "2.5.1"
 GITHUB_REPO = "yannickkzh/ielts-focus-studio"
 RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 DEFAULT_CATALOG_URL = f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/catalog.json"

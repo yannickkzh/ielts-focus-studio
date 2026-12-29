@@ -188,6 +188,8 @@ class DesktopAPI:
         self.prob_model_path = resolve_resource_path(self.app_dir, "probability_model.py")
         self.plan_gen_path = resolve_resource_path(self.app_dir, "plan_generator.py")
         self.cloud_sync_path = resolve_resource_path(self.app_dir, "cloud_sync.py")
+        self.score_importer_path = resolve_resource_path(self.app_dir, "score_importer.py")
+        self.import_token_path = os.path.join(self.app_dir, "import_token.local")
         self.bundled_catalog_path = resolve_resource_path(self.app_dir, "catalog.json")
         self.cloud_cfg_path = os.path.join(self.app_dir, "cloud_config.local.json")
         self.catalog_cache_path = os.path.join(self.app_dir, "catalog_cache.json")
@@ -214,6 +216,9 @@ class DesktopAPI:
         self._prob_module = None
         self._plan_module = None
         self._cloud_module = None
+        self._import_module = None
+        self._import_server = None
+        self._pending_imports: List[Dict[str, Any]] = []
         self._last_sent_must_clear = ""
         self._ensure_memory_initialized()
 
@@ -2404,6 +2409,100 @@ class DesktopAPI:
                 })
                 # Force reload plan_generator with fresh catalog cache
                 self._plan_module = None
+            return res
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def _load_import_module(self):
+        if self._import_module is not None:
+            return self._import_module
+        spec = importlib.util.spec_from_file_location("score_importer_dyn", self.score_importer_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self._import_module = mod
+        return mod
+
+    def start_import_server(self) -> bool:
+        try:
+            if self._import_server is not None:
+                return True
+            si = self._load_import_module()
+            def _on_recv(item: Dict[str, Any]):
+                with self._lock:
+                    self._pending_imports.append(item)
+                    if len(self._pending_imports) > 20:
+                        self._pending_imports = self._pending_imports[-20:]
+            srv = si.LocalImportServer(_on_recv, self.import_token_path)
+            ok = srv.start()
+            if ok:
+                self._import_server = srv
+            return ok
+        except Exception:
+            return False
+
+    def stop_import_server(self) -> None:
+        if self._import_server is not None:
+            try:
+                self._import_server.stop()
+            except Exception:
+                pass
+            self._import_server = None
+
+    def get_import_bookmarklet(self) -> Dict[str, Any]:
+        try:
+            if self._import_server is None:
+                self.start_import_server()
+            if self._import_server is not None:
+                return self._import_server.get_bookmarklet_info()
+            return {"ok": False, "error": "本地接收端口启动失败（仍可使用「粘贴结果文字导入」）"}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def parse_import_text(self, text: str) -> Dict[str, Any]:
+        try:
+            si = self._load_import_module()
+            return si.parse_practice_result_text(str(text or ""))
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def get_pending_imports(self) -> Dict[str, Any]:
+        with self._lock:
+            return {"ok": True, "items": list(self._pending_imports)}
+
+    def dismiss_pending_import(self, item_id: str) -> Dict[str, Any]:
+        with self._lock:
+            self._pending_imports = [x for x in self._pending_imports if str(x.get("id")) != str(item_id)]
+            return {"ok": True, "count": len(self._pending_imports)}
+
+    def commit_imported_score(self, item: Dict[str, Any]) -> Dict[str, Any]:
+        try:
+            if not isinstance(item, dict):
+                return {"ok": False, "error": "无效的导入数据"}
+            skill = str(item.get("skill") or "L").upper()
+            scope = "full_mock" if str(item.get("score_scope")) == "full_mock" else "passage"
+            total_q = max(1, min(40, _safe_int(item.get("total_questions"), 40) or 40))
+            if total_q != 40:
+                scope = "passage"
+            payload: Dict[str, Any] = {
+                "skill": skill,
+                "duration_min": _safe_float(item.get("minutes"), None),
+                "score_scope": scope,
+                "total_questions": total_q,
+                "note": str(item.get("note") or "刷题结果导入").strip(),
+                "mode": "import",
+            }
+            correct = _safe_int(item.get("correct"), None)
+            if correct is not None:
+                if skill == "L":
+                    payload["listening_correct"] = correct
+                elif skill == "R":
+                    payload["reading_correct"] = correct
+            band = _safe_float(item.get("band"), None)
+            if band is not None and skill in ("W", "S"):
+                payload["band"] = band
+            res = self.quick_log(payload)
+            if res.get("ok") and item.get("id"):
+                self.dismiss_pending_import(str(item["id"]))
             return res
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
